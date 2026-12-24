@@ -98,26 +98,55 @@ export async function fetchFortune(apiKey: string, profile: FortuneProfile, date
 }
 
 // 오늘의 운세 그림: Gemini 이미지 모델로 생성 → 휴대폰 저장 공간을 아끼려고 작은 JPEG 로 줄여서 돌려줌
-const IMAGE_MODELS = ['gemini-2.5-flash-image', 'gemini-2.5-flash-image-preview']
+const IMAGE_MODELS = ['gemini-3.1-flash-image', 'gemini-2.5-flash-image']
+
+// 그날 가장 좋은 운에 어울리는 장면. 다시 그릴 때마다 같은 운 안에서 장면과 구도가 바뀜
+const SCENES: Record<'money' | 'love' | 'work' | 'health' | 'relationship', string[]> = {
+  money: [
+    'walking out of a tiny old bookshop into golden evening light, glowing paper lanterns swaying overhead, golden ginkgo leaves swirling around like coins',
+    'standing on a harbor pier at sunrise as a grand sailing ship arrives, the whole sea glittering gold',
+    'opening the door of a hidden antique shop at blue hour, warm light and floating golden dust pouring out into the snowy alley',
+  ],
+  love: [
+    'waiting under a street lamp with a clear umbrella as the first snow falls, city lights turning into soft bokeh',
+    'leaning on a riverside railing while distant fireworks reflect across the water, wind catching the coat',
+    'on a hillside train platform at dusk, a letter in hand, cherry-pink clouds filling an enormous sky',
+  ],
+  work: [
+    'at a wide attic desk by a huge window, drawing on a tablet late at night, the drawing lifting off the screen as luminous birds and stars',
+    'on a rooftop at sunrise, sketchbook open, pages flying into the wind above an endless city',
+    'riding a quiet night train, laptop glowing, a river of stars flowing past the window',
+  ],
+  health: [
+    'cycling down a seaside road in crisp morning light, coat and scarf streaming, towering white clouds above the horizon',
+    'reaching a snowy mountain ridge at daybreak, breath misting, a sea of clouds glowing below',
+    'crossing a sunlit forest stream on stepping stones, light shafts and drifting leaves all around',
+  ],
+  relationship: [
+    'laughing with a few friends around a small campfire by a frozen lake under a green aurora',
+    'in a cozy ramen stall on a snowy night, steam and warm lantern light, friends squeezed in at the counter',
+    'running across a wide bridge with friends just before sunset, long shadows and a blazing orange sky',
+  ],
+}
+const SHOTS = ['low-angle wide shot with a vast sky', 'cinematic over-the-shoulder shot', 'dynamic three-quarter shot with wind and motion', 'sweeping wide shot, the figure small against a breathtaking landscape', 'waist-up shot with an expressive face and glowing rim light']
+const pickOne = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)]
 
 function buildImagePrompt(r: FortuneResult, p: FortuneProfile): string {
+  const best = (Object.keys(SCENES) as (keyof typeof SCENES)[]).sort((a, b) => r[b].score - r[a].score)[0]
+  const who = `${p.gender === 'male' ? 'man' : 'woman'}, clearly an adult in their ${Math.max(20, Math.floor(ageOf(p.birthDate) / 10) * 10)}s`
+  const mood = r.total.score >= 80 ? 'exhilarating and radiant' : r.total.score >= 60 ? 'warm and hopeful' : 'quiet, tender and comforting'
   return [
-    'Create a single cheerful retro 16-bit pixel art illustration for a daily fortune card.',
-    `Theme of the day: "${r.summary}" (Korean). Mood: ${r.total.score >= 80 ? 'bright, lucky, celebratory' : r.total.score >= 60 ? 'warm, hopeful' : 'calm, gentle, encouraging'}.`,
-    `Include the lucky color (${r.lucky.color}) as the main accent and the lucky item (${r.lucky.item}) somewhere in the scene.`,
-    `A small friendly ${p.gender === 'male' ? 'boy' : 'girl'} pixel character and the ${zodiacEnglish(p.birthDate)} of the Korean zodiac as a cute companion.`,
-    'Cozy magical fortune-teller atmosphere with stars and soft sparkles.',
-    'Original characters only — do not depict any existing game, anime, or brand characters. No text, letters, or numbers in the image.',
+    'A breathtaking key frame from an original Japanese animated feature film: hand-painted background art, clean expressive line work, cel shading, luminous volumetric light, rich color, deep atmospheric perspective, tiny drifting particles.',
+    `Protagonist: a stylish ${who}, with natural anime proportions, detailed eyes, layered modern clothes and softly moving hair.`,
+    `Scene: ${pickOne(SCENES[best])}.`,
+    `Composition: ${pickOne(SHOTS)}. Emotion: ${mood}, like the most memorable moment of the film. It should quietly echo this Korean line: "${r.summary}".`,
+    `Use ${r.lucky.color} as the accent color of the light or clothing, and let the lucky item (${r.lucky.item}) appear naturally as a small detail.`,
+    'Do not include any sheep, lamb, ram, zodiac animal, mascot, fortune teller, crystal ball, tarot card or magic circle. Not pixel art, not chibi, not 3D, not a sticker or greeting card.',
+    'Original characters and places only, not resembling any existing anime, game or brand. No text, letters, numbers, logos, borders or watermarks.',
   ].join(' ')
 }
 
-const ZODIAC_EN = ['monkey', 'rooster', 'dog', 'pig', 'rat', 'ox', 'tiger', 'rabbit', 'dragon', 'snake', 'horse', 'sheep']
-function zodiacEnglish(birthDate: string): string {
-  const y = Number(birthDate.slice(0, 4))
-  return y ? ZODIAC_EN[y % 12] : 'cat'
-}
-
-function shrinkImage(dataUrl: string, maxSide = 640): Promise<string> {
+function shrinkImage(dataUrl: string, maxSide = 1024): Promise<string> {
   return new Promise((resolve) => {
     const img = new Image()
     img.onload = () => {
@@ -141,7 +170,7 @@ export async function fetchFortuneImage(apiKey: string, result: FortuneResult, p
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: buildImagePrompt(result, profile) }] }],
-        generationConfig: { responseModalities: ['IMAGE'] },
+        generationConfig: { responseModalities: ['IMAGE'], imageConfig: { aspectRatio: '16:9' } },
       }),
     })
     const body = await res.json().catch(() => null)
