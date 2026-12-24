@@ -212,7 +212,7 @@ export const OtherBrowserNote: React.FC<{ empty: boolean }> = ({ empty }) => {
   return (
     <div className="hx-note" role="note">
       <img src="./winter/deer.png" alt="" />
-      <p><b>이 브라우저에는 아직 기록이 없어요.</b> 일정과 대화 요점은 쓰던 브라우저에만 저장돼요. {isPhone ? "PC 앱에서 '휴대폰으로 보기'를 누르고, 나온 QR을 휴대폰 카메라로 찍으면 일정이 들어와요." : "전에 쓰셨다면 바탕화면의 '연차 앱 (크롬)'으로 열어 주세요."}</p>
+      <p><b>이 브라우저에는 아직 기록이 없어요.</b> 일정과 대화 요점은 쓰던 브라우저에만 저장돼요. {isPhone ? "PC 앱에서 '휴대폰으로 보기'를 누르고, QR을 찍거나 '카톡으로 보낼 링크'를 나에게 보내서 열면 일정이 들어와요." : "전에 쓰셨다면 바탕화면의 '연차 앱 (크롬)'으로 열어 주세요."}</p>
       <button onClick={() => { setHide(true); try { localStorage.setItem('pulse-other-note', 'off') } catch { /* ignore */ } }}>닫기</button>
     </div>
   )

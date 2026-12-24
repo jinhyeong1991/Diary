@@ -20,7 +20,7 @@ export async function makePhoneLink() {
   const { schedules } = useScheduleStore.getState()
   const extra = leaveExtra?.from === leaveCycle(leaveRenew).from ? leaveExtra.used : 0
   const packet: Packet = { v: 1, n: name, t: Date.now(), l: [totalVacation, leaveRenew, extra + recordedLeave(leaveRenew)], d: {} }
-  const pack = async () => `${location.origin}${location.pathname}#m=${toText(await pipe(new TextEncoder().encode(JSON.stringify(packet)), new CompressionStream('deflate-raw')))}`
+  const pack = async () => `${location.origin}${location.pathname}?v=20#m=${toText(await pipe(new TextEncoder().encode(JSON.stringify(packet)), new CompressionStream('deflate-raw')))}`
   let url = await pack()
   let tasks = 0
   let until = localDateStr()

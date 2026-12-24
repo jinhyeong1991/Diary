@@ -1152,3 +1152,6 @@ body { font-synthesis: none; }
 .ph-x:focus-visible { outline: 3px solid var(--accent-sky); }
 .ph-in { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 12px 18px; border-radius: 16px; background: var(--primary-soft); line-height: 1.5; font-size: 0.92rem; }
 .ph-in b { color: var(--primary); }
+
+.ph-copy { width: 100%; min-height: 48px; margin: 4px 0 12px; border-radius: 99px; background: #2F6FC4; color: #fff; font-weight: 700; }
+.ph-copy:focus-visible { outline: 3px solid #8CC4F5; outline-offset: 2px; }
