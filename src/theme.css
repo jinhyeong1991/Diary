@@ -918,3 +918,16 @@ body { font-synthesis: none; }
   .app-container .mobile-nav { gap: 1px; padding: 4px 3px; }
   .app-container .nav-item .nav-icon { width: 100%; }
 }
+
+/* 네이트온 하루 요점 */
+.wl-digest { margin-bottom: 12px; padding: 13px 16px; border-radius: 14px; background: var(--surface-2); }
+.wl-digest-head { display: flex; align-items: center; gap: 8px; }
+.wl-digest-head small { color: var(--text-sub); }
+.wl-digest-head .wl-del { margin-left: auto; }
+.wl-digest ul { list-style: disc; padding-left: 20px; }
+.wl-digest li { margin-top: 4px; font-size: 0.92rem; line-height: 1.55; }
+/* 메뉴가 늘어난 만큼 PC 화면에서 간격을 좁힘 */
+@media (min-width: 769px) and (max-width: 1400px) {
+  .app-container .desktop-nav-item { padding: 8px 9px; }
+  .app-container .date-display { display: none; }
+}

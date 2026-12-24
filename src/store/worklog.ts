@@ -27,8 +27,14 @@ export interface WorkEntry {
   due: string // YYYY-MM-DD, 없으면 ''
 }
 
+// 하루치 대화방 요점 (방마다 한 묶음)
+export interface Digest { date: string; room: string; points: string[]; updatedAt: string }
+
 interface WorkLogState {
   entries: WorkEntry[]
+  digests: Digest[]
+  setDigest: (date: string, room: string, points: string[]) => number
+  removeDigest: (date: string, room: string) => void
   addEntries: (items: Array<Partial<WorkEntry>>) => { added: number; skipped: number }
   setStatus: (id: string, status: WorkStatus) => void
   removeEntry: (id: string) => void
@@ -43,6 +49,17 @@ export const useWorkLogStore = create<WorkLogState>()(
   persist(
     (set, get) => ({
       entries: [],
+      digests: [],
+      // 같은 날·같은 방이면 새 요점으로 바꿈
+      setDigest: (date, room, points) => {
+        const clean = points.map(x => text(x, 200)).filter(Boolean).slice(0, 12)
+        const name = text(room, 60)
+        if (!isDate(date) || !name || clean.length === 0) return 0
+        const updatedAt = new Date().toTimeString().slice(0, 5)
+        set((s) => ({ digests: [...s.digests.filter(d => d.date !== date || d.room !== name), { date, room: name, points: clean, updatedAt }] }))
+        return clean.length
+      },
+      removeDigest: (date, room) => set((s) => ({ digests: s.digests.filter(d => d.date !== date || d.room !== room) })),
       addEntries: (items) => {
         const key = (e: WorkEntry) => [e.date, e.time, e.source, e.room, e.title.replace(/\s/g, '')].join('|')
         const seen = new Set(get().entries.map(key))
@@ -222,6 +239,8 @@ declare global {
       list: (date?: string) => WorkEntry[]
       addTasks: (date: string, items: AutoTask[]) => { added: string[]; skipped: string[] }
       addLeaves: (items: LeaveItem[]) => LeaveResult
+      setDigest: (date: string, room: string, points: string[]) => number
+      digests: (date: string) => Digest[]
       leaves: (month: string) => LeaveItem[]
       unseen: (ids: string[]) => string[]
       markSeen: (ids: string[]) => number
@@ -236,6 +255,8 @@ window.pulseWorklog = {
   addTasks: addAutoTasks,
   addLeaves,
   leaves: listLeaves,
+  setDigest: (date, room, points) => useWorkLogStore.getState().setDigest(date, room, points),
+  digests: (date) => useWorkLogStore.getState().digests.filter(d => d.date === date),
   unseen: (ids) => { const seen = new Set(readSeen()); return ids.filter(id => !seen.has(id)) },
   markSeen,
   tasks: (date) => (useScheduleStore.getState().schedules[date] || []).map(({ time, task, completed }) => ({ time, task, completed })),
