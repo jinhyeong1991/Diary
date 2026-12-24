@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Sunrise, Sunset, ClipboardList,
+import { Sunrise, Sunset, ClipboardList, MessagesSquare,
   Calendar, 
   Clock, 
   StickyNote, 
@@ -58,7 +58,7 @@ function useTodayDate(): string {
 }
 
 // Types
-type ViewType = 'home' | 'today' | 'vacation' | 'scheduler' | 'memo' | 'worklog' | 'team' | 'settings'
+type ViewType = 'home' | 'today' | 'vacation' | 'scheduler' | 'memo' | 'worklog' | 'dev' | 'team' | 'settings'
 
 const GREETING: Record<TimeSlot, string> = {
   dawn: '고요한 아침 호숫가에서 하루를 시작해 보세요',
@@ -138,7 +138,8 @@ const App: React.FC = () => {
               <button className={`desktop-nav-item ${activeView === 'scheduler' ? 'active' : ''}`} onClick={() => setActiveView('scheduler')}>일정</button>
               <button className={`desktop-nav-item ${activeView === 'memo' ? 'active' : ''}`} onClick={() => setActiveView('memo')}>메모</button>
               <button className={`desktop-nav-item ${activeView === 'worklog' ? 'active' : ''}`} onClick={() => setActiveView('worklog')}>업무기록</button>
-              <button className={`desktop-nav-item ${activeView === 'team' ? 'active' : ''}`} onClick={() => setActiveView('team')}>팀</button>
+              <button className={`desktop-nav-item ${activeView === 'dev' ? 'active' : ''}`} onClick={() => setActiveView('dev')}>개발소통</button>
+              {isCloudEnabled && <button className={`desktop-nav-item ${activeView === 'team' ? 'active' : ''}`} onClick={() => setActiveView('team')}>팀</button>}
               <button className={`desktop-nav-item ${activeView === 'settings' ? 'active' : ''}`} onClick={() => setActiveView('settings')}>설정</button>
             </nav>
 
@@ -181,6 +182,7 @@ const App: React.FC = () => {
               {activeView === 'scheduler' && <SchedulerView key="scheduler" />}
               {activeView === 'memo' && <MemoView key="memo" />}
               {activeView === 'worklog' && <WorkLogView key="worklog" />}
+              {activeView === 'dev' && <WorkLogView key="dev" dev />}
               {activeView === 'team' && <TeamView key="team" />}
               {activeView === 'settings' && <SettingsView key="settings" />}
             </AnimatePresence>
@@ -196,7 +198,8 @@ const App: React.FC = () => {
             <NavItem icon={<Clock size={22} />} label="일정" active={activeView === 'scheduler'} onClick={() => setActiveView('scheduler')} />
             <NavItem icon={<StickyNote size={22} />} label="메모" active={activeView === 'memo'} onClick={() => setActiveView('memo')} />
             <NavItem icon={<ClipboardList size={22} />} label="업무" active={activeView === 'worklog'} onClick={() => setActiveView('worklog')} />
-            <NavItem icon={<Users size={22} />} label="팀" active={activeView === 'team'} onClick={() => setActiveView('team')} />
+            <NavItem icon={<MessagesSquare size={22} />} label="개발" active={activeView === 'dev'} onClick={() => setActiveView('dev')} />
+            {isCloudEnabled && <NavItem icon={<Users size={22} />} label="팀" active={activeView === 'team'} onClick={() => setActiveView('team')} />}
             <NavItem icon={<SettingsIcon size={22} />} label="설정" active={activeView === 'settings'} onClick={() => setActiveView('settings')} />
           </nav>
         </>

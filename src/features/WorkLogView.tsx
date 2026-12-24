@@ -10,8 +10,10 @@ const dayLabel = (d: string) => {
   return `${date.getMonth() + 1}월 ${date.getDate()}일 (${'일월화수목금토'[date.getDay()]})`
 }
 
-const WorkLogView: React.FC = () => {
-  const { entries, addEntries, setStatus, removeEntry } = useWorkLogStore()
+// dev = 카카오톡 개발자 대화만 모은 '개발소통' 탭, 아니면 나머지 업무기록
+const WorkLogView: React.FC<{ dev?: boolean }> = ({ dev = false }) => {
+  const { entries: all, addEntries, setStatus, removeEntry } = useWorkLogStore()
+  const entries = useMemo(() => all.filter(e => (e.source === '카카오톡') === dev), [all, dev])
   const [status, setFilter] = useState<WorkStatus | '전체'>('전체')
   const [source, setSource] = useState<WorkSource | '전체'>('전체')
   const [query, setQuery] = useState('')
@@ -44,7 +46,7 @@ const WorkLogView: React.FC = () => {
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault()
     if (!title.trim()) return
-    addEntries([{ date: localDateStr(), time: new Date().toTimeString().slice(0, 5), source: '직접 입력', kind, title, due, status: '진행 중' }])
+    addEntries([{ date: localDateStr(), time: new Date().toTimeString().slice(0, 5), source: dev ? '카카오톡' : '직접 입력', room: dev ? '직접 추가' : '', kind, title, due, status: '진행 중' }])
     setTitle(''); setDue('')
   }
 
@@ -52,9 +54,9 @@ const WorkLogView: React.FC = () => {
     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="view-container">
       <div className="retro-view-banner">
         <div className="retro-view-banner-left">
-          <img src="./winter/owl.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
+          <img src={dev ? './winter/snowman.png' : './winter/owl.png'} alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
           <div>
-            <div className="retro-view-banner-title">부엉이 비서 · 업무기록</div>
+            <div className="retro-view-banner-title">{dev ? '눈사람 메신저 · 개발소통' : '부엉이 비서 · 업무기록'}</div>
             <div className="retro-view-banner-sub">{today}</div>
           </div>
         </div>
@@ -76,9 +78,9 @@ const WorkLogView: React.FC = () => {
         </div>
         <div className="wl-find">
           <input type="search" placeholder="업무 내용, 담당자 검색" value={query} onChange={e => setQuery(e.target.value)} />
-          <select value={source} onChange={e => setSource(e.target.value as WorkSource | '전체')} aria-label="출처">
-            {(['전체', ...WORK_SOURCES] as const).map(s => <option key={s} value={s}>{s === '전체' ? '모든 출처' : s}</option>)}
-          </select>
+          {!dev && <select value={source} onChange={e => setSource(e.target.value as WorkSource | '전체')} aria-label="출처">
+            {(['전체', ...WORK_SOURCES.filter(x => x !== '카카오톡')] as const).map(s => <option key={s} value={s}>{s === '전체' ? '모든 출처' : s}</option>)}
+          </select>}
         </div>
       </section>
 
@@ -87,7 +89,7 @@ const WorkLogView: React.FC = () => {
           <select value={kind} onChange={e => setKind(e.target.value as WorkKind)} aria-label="구분">
             {WORK_KINDS.map(k => <option key={k}>{k}</option>)}
           </select>
-          <input type="text" placeholder="업무 내용을 직접 추가" value={title} onChange={e => setTitle(e.target.value)} />
+          <input type="text" placeholder={dev ? '개발자에게 요청한 내용을 직접 추가' : '업무 내용을 직접 추가'} value={title} onChange={e => setTitle(e.target.value)} />
           <input type="date" value={due} onChange={e => setDue(e.target.value)} aria-label="마감일" title="마감일" />
           <button type="submit" aria-label="추가"><Plus size={18} /></button>
         </form>
@@ -96,7 +98,7 @@ const WorkLogView: React.FC = () => {
       {groups.length === 0 ? (
         <section className="glass-card wl-empty">
           <img src="./winter/bunny.png" alt="" />
-          <p>{entries.length ? '조건에 맞는 기록이 없어요.' : '아직 기록이 없어요. 오후 5시에 승낙하면 여기에 쌓여요.'}</p>
+          <p>{entries.length ? '조건에 맞는 기록이 없어요.' : dev ? '아직 기록이 없어요. 오후 5시에 승낙하면 개발자와 나눈 업무가 여기에 쌓여요.' : '아직 기록이 없어요. 메일과 네이트온에서 찾은 업무가 여기에 쌓여요.'}</p>
         </section>
       ) : groups.map(([date, list]) => (
         <section key={date} className="glass-card">
