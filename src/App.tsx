@@ -486,6 +486,31 @@ const WorkCountdown: React.FC = () => {
 }
 
 // Sub-components for views
+// 긴 일정도 잘리지 않게 내용만큼 높이가 늘어나는 입력칸
+const TaskText: React.FC<{ value: string; onChange: (v: string) => void }> = ({ value, onChange }) => {
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const fit = () => { el.style.height = '0'; el.style.height = `${el.scrollHeight}px` }
+    fit()
+    document.fonts?.ready.then(fit)
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [value])
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      value={value}
+      onChange={(e) => onChange(e.target.value.replace(/\n/g, ' '))}
+      onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.currentTarget.blur() } }}
+      className="task-edit-input"
+      placeholder="일정 내용"
+    />
+  )
+}
+
 const HomeView: React.FC<{ onNate: () => void; onShorts: () => void }> = ({ onNate, onShorts }) => {
   const slot = useSkinStore(s => s.slot)
   const feed = useFeed()
@@ -674,13 +699,7 @@ const HomeView: React.FC<{ onNate: () => void; onShorts: () => void }> = ({ onNa
                       <button type="button" className="toggle-btn" onClick={() => toggleSchedule(selectedDate, task.id)}>
                         {task.completed ? <CheckCircle2 size={20} color="var(--secondary)" /> : <Circle size={20} />}
                       </button>
-                      <input 
-                        type="text"
-                        value={task.task}
-                        onChange={(e) => editSchedule(selectedDate, task.id, e.target.value)}
-                        className="task-edit-input"
-                        placeholder="일정 내용"
-                      />
+                      <TaskText value={task.task} onChange={(v) => editSchedule(selectedDate, task.id, v)} />
                     </div>
                     <button type="button" className="delete-task-btn" onClick={() => deleteSchedule(selectedDate, task.id)} aria-label="삭제">
                       <Trash2 size={16} />

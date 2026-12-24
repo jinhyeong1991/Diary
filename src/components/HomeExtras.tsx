@@ -257,7 +257,7 @@ export const NateCard: React.FC<{ date: string; onMore: () => void }> = ({ date,
           {d.points.map((p, i) => <p key={i}>{p}</p>)}
         </div>
       ))}
-      {!list.length && <p className="hx-none">아직 정리된 대화가 없어요.</p>}
+      {!list.length && <p className="hx-none">{isPhone ? "PC 앱의 '휴대폰으로 보기'에서 QR을 찍으면 오늘의 대화가 여기에 들어와요." : '아직 정리된 대화가 없어요.'}</p>}
     </section>
   )
 }

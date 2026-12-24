@@ -1156,12 +1156,11 @@ body { font-synthesis: none; }
 .ph-copy { width: 100%; min-height: 48px; margin: 4px 0 12px; border-radius: 99px; background: #2F6FC4; color: #fff; font-weight: 700; }
 .ph-copy:focus-visible { outline: 3px solid #8CC4F5; outline-offset: 2px; }
 
-.ph-card.talk { width: min(760px, 100%); padding-top: 18px; padding-bottom: 14px; }
-.ph-card.talk h3, .ph-card.talk .ph-tabs { margin-bottom: 6px; }
-.ph-card.talk p { margin: 2px 0; }
-.ph-card.talk .ph-qr { width: min(100%, calc(97vh - 190px)); margin: 0 auto; }
-.ph-card.talk { max-height: 97vh; }
-.ph-tabs { display: inline-flex; margin-bottom: 14px; padding: 4px; border-radius: 99px; background: #EAF3FC; }
-.ph-tabs button { min-height: 38px; padding: 0 18px; border-radius: 99px; color: #56708F; font-weight: 700; }
-.ph-tabs button.on { background: #2F6FC4; color: #fff; }
-.ph-tabs button:focus-visible { outline: 3px solid #8CC4F5; }
+
+.app-container .ph-card, .ph-card { width: min(760px, 100%); max-height: 98vh; padding: 16px 24px 12px; }
+.app-container .ph-card h3 { margin-bottom: 4px; }
+.ph-card .ph-qr { width: min(100%, calc(98vh - 200px)); margin: 0 auto; }
+.ph-card p { margin: 0 0 4px; }
+.ph-card .ph-copy { display: block; width: auto; min-height: 44px; margin: 8px auto 0; padding: 0 26px; background: #EAF3FC; color: #2F6FC4; }
+.app-container textarea.task-edit-input { display: block; width: 100%; min-width: 0; padding: 0; border: 0; resize: none; overflow: hidden; line-height: 1.45; font-family: inherit; }
+.home-task-item .task-content { min-width: 0; }
