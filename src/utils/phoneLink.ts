@@ -1,6 +1,7 @@
 import { useScheduleStore, useUserStore } from '../store/useStore'
 import { localDateStr } from './dateUtils'
 import { leaveCycle, recordedLeave } from './myLeave'
+import { useWorkLogStore } from '../store/worklog'
 
 // 내 일정과 남은 연차만 주소의 # 뒤에 담아 QR로 휴대폰에 넘김. # 뒤는 서버로 전송되지 않음
 // 네이트온 대화 요점, 업무기록, 팀원 연차, API 키는 넣지 않음
@@ -14,6 +15,53 @@ const pipe = async (bytes: Uint8Array, stream: CompressionStream | Decompression
   new Uint8Array(await new Response(new Blob([bytes as BlobPart]).stream().pipeThrough(stream as unknown as ReadableWritablePair<Uint8Array, Uint8Array>)).arrayBuffer())
 const toText = (b: Uint8Array) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const toBytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+
+// 숫자만 쓰면 QR이 훨씬 성글어짐: 12바이트씩 29자리 숫자로
+const toDigits = (b: Uint8Array) => {
+  let out = String(b.length).padStart(5, '0')
+  for (let i = 0; i < b.length; i += 12) {
+    let n = 0n
+    for (let k = 0; k < 12; k++) n = n * 256n + BigInt(b[i + k] ?? 0)
+    out += n.toString().padStart(29, '0')
+  }
+  return out
+}
+const fromDigits = (s: string) => {
+  const size = Number(s.slice(0, 5))
+  const out = new Uint8Array(Math.ceil(size / 12) * 12)
+  for (let i = 0; i * 12 < out.length; i++) {
+    let n = BigInt(s.slice(5 + i * 29, 5 + (i + 1) * 29))
+    for (let k = 11; k >= 0; k--) { out[i * 12 + k] = Number(n & 255n); n >>= 8n }
+  }
+  return out.slice(0, size)
+}
+
+// 오늘의 주요 대화: 회사 대화라서 복사용 링크는 만들지 않고, 화면의 QR을 내 휴대폰으로 직접 찍을 때만 옮김
+interface TalkPacket { v: 1; d: string; r: [string, string, string[]][] }
+const MAX_DIGITS = 5200
+export async function makeTalkCode() {
+  const { digests } = useWorkLogStore.getState()
+  const today = localDateStr()
+  const day = digests.some(d => d.date === today) ? today : digests.map(d => d.date).filter(d => d <= today).sort().at(-1)
+  const list = digests.filter(d => d.date === day)
+  if (!day || !list.length) return null
+  const packet: TalkPacket = { v: 1, d: day, r: list.map(d => [d.room, d.updatedAt, d.points.map(p => p.slice(0, 90))]) }
+  const total = packet.r.reduce((n, r) => n + r[2].length, 0)
+  for (;;) {
+    const digits = toDigits(await pipe(new TextEncoder().encode(JSON.stringify(packet)), new CompressionStream('deflate-raw')))
+    if (digits.length <= MAX_DIGITS) return { head: `${location.origin}${location.pathname}#t=`, digits, day, rooms: packet.r.length, left: total - packet.r.reduce((n, r) => n + r[2].length, 0) }
+    packet.r.reduce((a, b) => (b[2].length > a[2].length ? b : a))[2].pop() // 너무 길면 가장 긴 방의 마지막 줄부터 뺌
+  }
+}
+async function receiveTalk(code: string): Promise<{ rooms: number } | string> {
+  try {
+    const p: TalkPacket = JSON.parse(new TextDecoder().decode(await pipe(fromDigits(code), new DecompressionStream('deflate-raw'))))
+    if (p?.v !== 1 || !/^\d{4}-\d{2}-\d{2}$/.test(p.d) || !Array.isArray(p.r)) throw new Error('bad')
+    const fresh = p.r.slice(0, 20).map(([room, at, points]) => ({ date: p.d, room: String(room).slice(0, 40), updatedAt: String(at).slice(0, 10), points: points.slice(0, 12).map(x => String(x).slice(0, 90)) }))
+    useWorkLogStore.setState(s => ({ digests: [...s.digests.filter(d => !(d.date === p.d && fresh.some(f => f.room === d.room))), ...fresh] }))
+    return { rooms: fresh.length }
+  } catch { return '대화 요점을 읽지 못했어요. PC에서 QR을 새로 열어 다시 찍어 주세요.' }
+}
 
 export async function makePhoneLink() {
   const { name, totalVacation, leaveRenew, leaveExtra } = useUserStore.getState()
@@ -39,7 +87,13 @@ export async function makePhoneLink() {
 }
 
 // 휴대폰에서 받기: 전에 PC에서 받은 것만 새것으로 바꾸고, 휴대폰에서 직접 적은 일정은 그대로 둠
-export async function receivePhoneLink(): Promise<{ tasks: number; at: number } | string | null> {
+export async function receivePhoneLink(): Promise<{ tasks: number; at: number; rooms?: number } | string | null> {
+  const talk = location.hash.match(/^#t=(\d+)$/)?.[1]
+  if (talk) {
+    history.replaceState(null, '', location.pathname + location.search)
+    const r = await receiveTalk(talk)
+    return typeof r === 'string' ? r : { tasks: 0, at: 0, rooms: r.rooms }
+  }
   const code = location.hash.match(/^#m=([\w-]+)$/)?.[1]
   if (!code) return null
   history.replaceState(null, '', location.pathname + location.search)
