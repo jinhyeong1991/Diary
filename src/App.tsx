@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Sunrise, Sunset, 
+import { Sunrise, Sunset, ClipboardList,
   Calendar, 
   Clock, 
   StickyNote, 
@@ -38,6 +38,8 @@ import DayNav from './components/DayNav'
 import { initCloudSync, useCloudStore } from './sync/cloudSync'
 import { isCloudEnabled } from './lib/supabase'
 import { LoginButton, LoginBanner, LoginSheet } from './components/LoginPrompt'
+import WorkLogView from './features/WorkLogView'
+import WorkLogPrompt from './components/WorkLogPrompt'
 import { getHolidayName, isKoreanHoliday } from './utils/koreanHolidays'
 import { localDateStr } from './utils/dateUtils'
 
@@ -56,7 +58,7 @@ function useTodayDate(): string {
 }
 
 // Types
-type ViewType = 'home' | 'today' | 'vacation' | 'scheduler' | 'memo' | 'team' | 'settings'
+type ViewType = 'home' | 'today' | 'vacation' | 'scheduler' | 'memo' | 'worklog' | 'team' | 'settings'
 
 const GREETING: Record<TimeSlot, string> = {
   dawn: '고요한 아침 호숫가에서 하루를 시작해 보세요',
@@ -118,6 +120,7 @@ const App: React.FC = () => {
 
       {!loading && (
         <>
+          <WorkLogPrompt />
           {/* Desktop & Mobile Retro HUD Header */}
           <header className="desktop-header">
             <div className="header-left">
@@ -134,6 +137,7 @@ const App: React.FC = () => {
               <button className={`desktop-nav-item ${activeView === 'vacation' ? 'active' : ''}`} onClick={() => setActiveView('vacation')}>연차</button>
               <button className={`desktop-nav-item ${activeView === 'scheduler' ? 'active' : ''}`} onClick={() => setActiveView('scheduler')}>일정</button>
               <button className={`desktop-nav-item ${activeView === 'memo' ? 'active' : ''}`} onClick={() => setActiveView('memo')}>메모</button>
+              <button className={`desktop-nav-item ${activeView === 'worklog' ? 'active' : ''}`} onClick={() => setActiveView('worklog')}>업무기록</button>
               <button className={`desktop-nav-item ${activeView === 'team' ? 'active' : ''}`} onClick={() => setActiveView('team')}>팀</button>
               <button className={`desktop-nav-item ${activeView === 'settings' ? 'active' : ''}`} onClick={() => setActiveView('settings')}>설정</button>
             </nav>
@@ -176,6 +180,7 @@ const App: React.FC = () => {
               {activeView === 'vacation' && <VacationView key="vacation" />}
               {activeView === 'scheduler' && <SchedulerView key="scheduler" />}
               {activeView === 'memo' && <MemoView key="memo" />}
+              {activeView === 'worklog' && <WorkLogView key="worklog" />}
               {activeView === 'team' && <TeamView key="team" />}
               {activeView === 'settings' && <SettingsView key="settings" />}
             </AnimatePresence>
@@ -190,6 +195,7 @@ const App: React.FC = () => {
             <NavItem icon={<Calendar size={22} />} label="연차" active={activeView === 'vacation'} onClick={() => setActiveView('vacation')} />
             <NavItem icon={<Clock size={22} />} label="일정" active={activeView === 'scheduler'} onClick={() => setActiveView('scheduler')} />
             <NavItem icon={<StickyNote size={22} />} label="메모" active={activeView === 'memo'} onClick={() => setActiveView('memo')} />
+            <NavItem icon={<ClipboardList size={22} />} label="업무" active={activeView === 'worklog'} onClick={() => setActiveView('worklog')} />
             <NavItem icon={<Users size={22} />} label="팀" active={activeView === 'team'} onClick={() => setActiveView('team')} />
             <NavItem icon={<SettingsIcon size={22} />} label="설정" active={activeView === 'settings'} onClick={() => setActiveView('settings')} />
           </nav>

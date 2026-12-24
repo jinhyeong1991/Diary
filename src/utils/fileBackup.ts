@@ -1,6 +1,6 @@
 import { markAllDirty } from '../sync/cloudSync'
 
-export const STORAGE_KEYS =['user-storage', 'schedule-storage', 'memo-storage'] as const
+export const STORAGE_KEYS =['user-storage', 'schedule-storage', 'memo-storage', 'worklog-storage'] as const
 
 const DB_NAME = 'pulse-file-db'
 const STORE_NAME = 'handles'

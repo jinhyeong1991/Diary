@@ -838,3 +838,83 @@ body { font-synthesis: none; }
 @media (min-width: 769px) and (max-width: 1080px) {
   .app-container .logo span { display: none; }
 }
+
+/* ───────── 업무기록 탭 & 5시 팝업 ───────── */
+.wl-overlay {
+  position: fixed; inset: 0; z-index: 10000;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  background: rgba(18, 38, 74, 0.5); backdrop-filter: blur(3px);
+}
+.wl-dialog {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  width: 100%; max-width: 360px; padding: 26px 24px;
+  border-radius: 24px; background: var(--card-bg); color: var(--text-main);
+  box-shadow: 0 20px 60px rgba(10, 25, 55, 0.35); text-align: center;
+}
+.wl-dialog img { width: 92px; height: 92px; }
+.wl-dialog h2 { font-family: var(--font-pixel); font-weight: 400; font-size: 1.4rem; }
+.wl-dialog p { color: var(--text-sub); font-size: 0.92rem; }
+.wl-dialog small { color: var(--text-sub); }
+.wl-row { display: flex; gap: 8px; width: 100%; }
+.wl-dialog button { width: 100%; min-height: 48px; border-radius: 14px; font-size: 1rem; font-weight: 700; }
+.wl-main { background: var(--primary); color: var(--btn-primary-text); }
+.wl-sub { background: var(--surface-2); color: var(--text-main); }
+.wl-dialog button:focus-visible, .wl-chip:focus-visible { outline: 3px solid var(--accent-gold); outline-offset: 2px; }
+
+.wl-chip {
+  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  min-height: 38px; padding: 0 13px; border-radius: 99px;
+  border: 1.5px solid var(--card-border); background: var(--surface-2);
+  color: var(--text-main); font-size: 0.85rem; font-weight: 600; white-space: nowrap;
+}
+.wl-chip.on { background: var(--primary); border-color: var(--primary); color: var(--btn-primary-text); }
+.wl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.wl-notify { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.wl-tools { display: flex; flex-direction: column; gap: 12px; }
+.wl-find, .wl-form { display: flex; gap: 8px; }
+.app-container .wl-find > *, .app-container .wl-form > input, .app-container .wl-form > select {
+  min-width: 0; height: 44px; padding: 0 12px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--card-border); background: var(--surface-2); color: var(--text-main);
+}
+.wl-find input, .wl-form input[type='text'] { flex: 1; }
+.wl-form button {
+  width: 46px; height: 44px; flex-shrink: 0; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  background: var(--primary); color: var(--btn-primary-text);
+}
+.app-container .wl-day { margin-bottom: 10px; font-weight: 400; }
+.wl-day span { margin-left: 4px; color: var(--text-sub); font-size: 0.85rem; }
+.wl-list li {
+  display: grid; grid-template-columns: auto 1fr auto auto; gap: 12px; align-items: start;
+  padding: 13px 0; border-top: 1px solid var(--border-soft);
+}
+.wl-body { min-width: 0; overflow-wrap: anywhere; }
+.wl-body p { margin-top: 3px; color: var(--text-main); font-size: 0.9rem; white-space: pre-line; }
+.wl-body small { display: block; margin-top: 5px; color: var(--text-sub); }
+.wl-kind { padding: 3px 10px; border-radius: 99px; background: var(--gold-soft); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+.wl-kind.k-문제 { background: rgba(217, 72, 95, 0.16); }
+.wl-kind.k-조치, .wl-kind.k-결정 { background: var(--emerald-soft); }
+.app-container .wl-status {
+  height: 36px; padding: 0 8px; border-radius: 10px; font-size: 0.85rem !important; font-weight: 700;
+  border: 1.5px solid var(--card-border); background: var(--surface-2); color: var(--text-main);
+}
+.app-container .wl-status.s-완료 { background: var(--emerald-soft); }
+.app-container .wl-status.s-확인필요 { background: rgba(217, 72, 95, 0.14); }
+.app-container .wl-status option { background: var(--card-bg); color: var(--text-main); }
+.wl-del { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; color: var(--text-sub); }
+.wl-empty { text-align: center; color: var(--text-sub); }
+.wl-empty img { width: 64px; height: 64px; }
+@media (max-width: 600px) {
+  .wl-form { flex-wrap: wrap; }
+  .app-container .wl-form > input[type='text'] { flex: 1 1 60%; }
+  .wl-list li { grid-template-columns: auto 1fr auto; }
+  .wl-body { grid-column: 1 / -1; grid-row: 2; }
+  .wl-status { grid-column: 2; justify-self: end; }
+}
+@media (max-width: 420px) { .app-container .nav-label { font-size: 0.6rem; } }
+/* 하단 메뉴 8개가 좁은 화면에서도 한 줄에 들어가도록 */
+.app-container .mobile-nav .nav-item { flex: 1 1 0; min-width: 0; }
+@media (max-width: 480px) {
+  .app-container .mobile-nav { gap: 1px; padding: 4px 3px; }
+  .app-container .nav-item .nav-icon { width: 100%; }
+}

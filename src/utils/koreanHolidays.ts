@@ -22,10 +22,40 @@ export const KOREAN_HOLIDAYS_2026: Record<string, string> = {
   '2026-12-25': '크리스마스',
 }
 
+// 2027년 (우주항공청 2027년 월력요항 기준, 대체공휴일 포함 24일). 임시공휴일은 홈 달력에서 '추가 공휴일로 지정'
+export const KOREAN_HOLIDAYS_2027: Record<string, string> = {
+  '2027-01-01': '신정',
+  '2027-02-06': '설날 연휴',
+  '2027-02-07': '설날',
+  '2027-02-08': '설날 연휴',
+  '2027-02-09': '설날 대체공휴일',
+  '2027-03-01': '삼일절',
+  '2027-05-01': '노동절',
+  '2027-05-03': '노동절 대체공휴일',
+  '2027-05-05': '어린이날',
+  '2027-05-13': '부처님오신날',
+  '2027-06-06': '현충일',
+  '2027-07-17': '제헌절',
+  '2027-07-19': '제헌절 대체공휴일',
+  '2027-08-15': '광복절',
+  '2027-08-16': '광복절 대체공휴일',
+  '2027-09-14': '추석 연휴',
+  '2027-09-15': '추석',
+  '2027-09-16': '추석 연휴',
+  '2027-10-03': '개천절',
+  '2027-10-04': '개천절 대체공휴일',
+  '2027-10-09': '한글날',
+  '2027-10-11': '한글날 대체공휴일',
+  '2027-12-25': '크리스마스',
+  '2027-12-27': '크리스마스 대체공휴일',
+}
+
+const KOREAN_HOLIDAYS: Record<string, string> = { ...KOREAN_HOLIDAYS_2026, ...KOREAN_HOLIDAYS_2027 }
+
 export function getHolidayName(date: string): string | null {
-  return KOREAN_HOLIDAYS_2026[date] ?? null
+  return KOREAN_HOLIDAYS[date] ?? null
 }
 
 export function isKoreanHoliday(date: string): boolean {
-  return date in KOREAN_HOLIDAYS_2026
+  return date in KOREAN_HOLIDAYS
 }
