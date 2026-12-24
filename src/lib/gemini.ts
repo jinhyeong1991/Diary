@@ -128,7 +128,7 @@ const SCENES: Record<'money' | 'love' | 'work' | 'health' | 'relationship', stri
     'running across a wide bridge with friends just before sunset, long shadows and a blazing orange sky',
   ],
 }
-const SHOTS = ['low-angle wide shot with a vast sky', 'cinematic over-the-shoulder shot', 'dynamic three-quarter shot with wind and motion', 'sweeping wide shot, the figure small against a breathtaking landscape', 'waist-up shot with an expressive face and glowing rim light']
+const SHOTS = ['low-angle wide shot with a vast sky', 'view from slightly behind and to the side, looking out at the scenery', 'dynamic three-quarter shot with wind and motion', 'sweeping wide shot, the figure small against a breathtaking landscape', 'waist-up shot with an expressive face and glowing rim light']
 const pickOne = <T,>(list: T[]): T => list[Math.floor(Math.random() * list.length)]
 
 function buildImagePrompt(r: FortuneResult, p: FortuneProfile): string {
@@ -136,8 +136,11 @@ function buildImagePrompt(r: FortuneResult, p: FortuneProfile): string {
   const who = `${p.gender === 'male' ? 'man' : 'woman'}, clearly an adult in their ${Math.max(20, Math.floor(ageOf(p.birthDate) / 10) * 10)}s`
   const mood = r.total.score >= 80 ? 'exhilarating and radiant' : r.total.score >= 60 ? 'warm and hopeful' : 'quiet, tender and comforting'
   return [
-    'A breathtaking key frame from an original Japanese animated feature film: hand-painted background art, clean expressive line work, cel shading, luminous volumetric light, rich color, deep atmospheric perspective, tiny drifting particles.',
+    'A breathtaking key frame from an original Japanese animated feature film: hand-painted background art, clean expressive line work, cel shading, soft painterly skies, luminous volumetric light, rich color, deep atmospheric perspective, tiny drifting particles.',
     `Protagonist: a stylish ${who}, with natural anime proportions, detailed eyes, layered modern clothes and softly moving hair.`,
+    best === 'relationship'
+      ? 'The friends are adults with clearly different faces, hair and clothes.'
+      : 'Exactly one person in the whole image, alone in the scene: no second character, no double, no crowd.',
     `Scene: ${pickOne(SCENES[best])}.`,
     `Composition: ${pickOne(SHOTS)}. Emotion: ${mood}, like the most memorable moment of the film. It should quietly echo this Korean line: "${r.summary}".`,
     `Use ${r.lucky.color} as the accent color of the light or clothing, and let the lucky item (${r.lucky.item}) appear naturally as a small detail.`,
