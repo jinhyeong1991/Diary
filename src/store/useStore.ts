@@ -38,6 +38,9 @@ interface UserState {
   theme: 'light' | 'dark'
   totalVacation: number
   usedVacation: number
+  leaveRenew: string // 연차가 새로 채워지는 날 MM-DD
+  leaveExtra: { from: string; used: number } | null // 달력에 적지 않은 사용분 (해당 연차 기간에만 적용)
+  setLeave: (patch: { totalVacation?: number; leaveRenew?: string; leaveExtra?: { from: string; used: number } }) => void
   teamMembers: TeamMember[]
   teamVacations: Record<string, string[]> // date -> member IDs (연차)
   teamHalfDayVacations: Record<string, string[]> // date -> member IDs (반차)
@@ -66,6 +69,9 @@ export const useUserStore = create<UserState>()(
       theme: 'light',
       totalVacation: 15,
       usedVacation: 0,
+      leaveRenew: '01-01',
+      leaveExtra: null,
+      setLeave: (patch) => set(patch),
       teamMembers: [],
       teamVacations: {},
       teamHalfDayVacations: {},

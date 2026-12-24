@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { UserPlus, X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useUserStore } from '../store/useStore'
 import { localDateStr } from '../utils/dateUtils'
+import { leaveCycle, recordedLeave, useMyLeave } from '../utils/myLeave'
 
 const PRESET_COLORS = [
   '#E52521', '#00A800', '#FBD000', '#24B8A8', '#AF52DE',
@@ -11,9 +12,8 @@ const PRESET_COLORS = [
 
 const VacationView: React.FC = () => {
   const {
-    totalVacation,
-    usedVacation,
-    setUsedVacation,
+    leaveRenew,
+    setLeave,
     name,
     teamMembers,
     addTeamMember,
@@ -30,22 +30,7 @@ const VacationView: React.FC = () => {
   const [isEditingMyVacation, setIsEditingMyVacation] = useState(false)
   const [selectedMember, setSelectedMember] = useState<string | null>(null)
 
-  const myMember = teamMembers.find(m => m.name === name)
-  const myMemberId = myMember?.id
-
-  const myFullDays = myMemberId
-    ? Object.values(teamVacations).filter(ids => ids.includes(myMemberId)).length
-    : null
-  const myHalfDays = myMemberId
-    ? Object.values(teamHalfDayVacations).filter(ids => ids.includes(myMemberId)).length
-    : null
-
-  const effectiveUsed = myMemberId !== undefined
-    ? (myFullDays ?? 0) + (myHalfDays ?? 0) * 0.5
-    : usedVacation
-
-  const remaining = totalVacation - effectiveUsed
-  const progress = totalVacation > 0 ? (effectiveUsed / totalVacation) * 100 : 0
+  const { total: totalVacation, used: effectiveUsed, remaining, progress, from: cycleFrom, to: cycleTo } = useMyLeave()
 
   const year = currentMonth.getFullYear()
   const month = currentMonth.getMonth()
@@ -146,20 +131,22 @@ const VacationView: React.FC = () => {
         <div className="vacation-stats">
           <div className="stat-item">
             <span className="label">총 연차</span>
-            <span className="value">{totalVacation}일</span>
+            {isEditingMyVacation
+              ? <input type="number" step="1" min="0" value={totalVacation} onChange={(e) => setLeave({ totalVacation: parseFloat(e.target.value) || 0 })} className="stat-input" aria-label="총 연차" />
+              : <span className="value">{totalVacation}일</span>}
           </div>
           <div className="stat-item">
             <span className="label">사용 연차</span>
-            {isEditingMyVacation && !myMemberId ? (
+            {isEditingMyVacation ? (
               <input
                 type="number"
                 step="0.5"
-                value={usedVacation}
-                onChange={(e) => setUsedVacation(parseFloat(e.target.value) || 0)}
+                min="0"
+                value={effectiveUsed}
+                onChange={(e) => setLeave({ leaveExtra: { from: cycleFrom, used: (parseFloat(e.target.value) || 0) - recordedLeave(leaveRenew) } })}
                 className="stat-input"
+                aria-label="사용 연차"
               />
-            ) : isEditingMyVacation && myMemberId ? (
-              <span className="value auto-calc">{effectiveUsed}일</span>
             ) : (
               <span className="value">{effectiveUsed}일</span>
             )}
@@ -169,6 +156,21 @@ const VacationView: React.FC = () => {
             <span className="value">{remaining}일</span>
           </div>
         </div>
+        <p className="leave-cycle">
+          {isEditingMyVacation ? (
+            <label>연차가 새로 채워지는 날
+              <input
+                type="date"
+                value={leaveCycle(leaveRenew).next}
+                onChange={(e) => {
+                  if (!e.target.value) return
+                  const renew = e.target.value.slice(5)
+                  setLeave({ leaveRenew: renew, leaveExtra: { from: leaveCycle(renew).from, used: effectiveUsed - recordedLeave(renew) } })
+                }}
+              />
+            </label>
+          ) : `이번 연차 기간 ${cycleFrom.replaceAll('-', '.')} ~ ${cycleTo.replaceAll('-', '.')}`}
+        </p>
         <div className="progress-bar-wrapper">
           <div className="progress-labels">
             <span>사용 {progress.toFixed(1)}%</span>

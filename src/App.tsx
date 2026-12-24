@@ -39,6 +39,8 @@ import { initCloudSync, useCloudStore } from './sync/cloudSync'
 import { isCloudEnabled } from './lib/supabase'
 import { LoginButton, LoginBanner, LoginSheet } from './components/LoginPrompt'
 import WorkLogView from './features/WorkLogView'
+import { useFeed, NewsTicker, NewsCard, LoaCard, RestCard, NateCard, DeerWord } from './components/HomeExtras'
+import { useMyLeave } from './utils/myLeave'
 import WorkLogPrompt from './components/WorkLogPrompt'
 import { getHolidayName, isKoreanHoliday } from './utils/koreanHolidays'
 import { localDateStr } from './utils/dateUtils'
@@ -177,7 +179,7 @@ const App: React.FC = () => {
           <main className="main-content">
             {signedOut && <LoginBanner onLogin={() => setLoginOpen(true)} />}
             <AnimatePresence mode="wait">
-              {activeView === 'home' && <HomeView key="home" />}
+              {activeView === 'home' && <HomeView key="home" onNate={() => setActiveView('nate')} />}
               {activeView === 'today' && <TodayView key="today" />}
               {activeView === 'vacation' && <VacationView key="vacation" />}
               {activeView === 'scheduler' && <SchedulerView key="scheduler" />}
@@ -476,9 +478,11 @@ const WorkCountdown: React.FC = () => {
 }
 
 // Sub-components for views
-const HomeView: React.FC = () => {
+const HomeView: React.FC<{ onNate: () => void }> = ({ onNate }) => {
   const slot = useSkinStore(s => s.slot)
-  const { totalVacation, usedVacation, name, teamMembers, teamVacations, teamHalfDayVacations, setTeamVacationType, addTeamMember, removeTeamMember } = useUserStore()
+  const feed = useFeed()
+  const { remaining: vacationRemaining, used: vacationUsed, total: vacationTotal, progress: vacationProgress } = useMyLeave()
+  const { name, teamMembers, teamVacations, teamHalfDayVacations, setTeamVacationType, addTeamMember, removeTeamMember } = useUserStore()
   const { schedules, addSchedule, toggleSchedule, deleteSchedule, editSchedule, holidays, toggleHoliday, personalLeave, personalHalfLeave, setPersonalLeaveType } = useScheduleStore()
   const { memos, setMemo, ideaMemos, setIdeaMemo } = useMemoStore()
 
@@ -502,20 +506,6 @@ const HomeView: React.FC = () => {
   const totalCount = daySchedules.length
   const scheduleProgress = totalCount > 0 ? (completedCount / totalCount) * 100 : 0
   
-  const myMember = teamMembers.find(m => m.name === name)
-  const myMemberId = myMember?.id
-  const myFullDays = myMemberId
-    ? Object.values(teamVacations).filter(ids => ids.includes(myMemberId)).length
-    : null
-  const myHalfDays = myMemberId
-    ? Object.values(teamHalfDayVacations).filter(ids => ids.includes(myMemberId)).length
-    : null
-  const effectiveUsed = myMemberId !== undefined
-    ? (myFullDays ?? 0) + (myHalfDays ?? 0) * 0.5
-    : usedVacation
-  const vacationRemaining = totalVacation - effectiveUsed
-  const vacationProgress = totalVacation > 0 ? (effectiveUsed / totalVacation) * 100 : 0
-
   const handleQuickAdd = (e: React.FormEvent) => {
     e.preventDefault()
     if (!newTask.trim()) return
@@ -608,6 +598,8 @@ const HomeView: React.FC = () => {
         </div>
       </section>
 
+      <NewsTicker feed={feed} />
+
       <div className="home-main-grid">
         <div className="home-left-col">
           <div className="stat-row">
@@ -617,37 +609,20 @@ const HomeView: React.FC = () => {
                 나의 남은 연차
               </h3>
               <div className="vacation-value">{vacationRemaining.toFixed(1)}<span>일</span></div>
+              <div className="hx-mini" title={`사용 ${vacationUsed}일 / 총 ${vacationTotal}일`}><i style={{ width: `${vacationProgress}%` }} /></div>
+              <small className="hx-mini-label">{vacationTotal}일 중 {vacationUsed}일 사용</small>
             </div>
             <WorkCountdown />
           </div>
 
-          <div className="glass-card stat-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <h3 style={{ alignSelf: 'flex-start', width: '100%', marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>❄️ 일정 진행률</span>
-              <img src="./winter/snowman.png" alt="" className="retro-sprite" style={{ width: '26px', height: '26px' }} />
-            </h3>
-            <div className="circular-progress-container" style={{ width: '70%', maxWidth: '350px', aspectRatio: '1/1' }}>
-              <svg className="circular-progress" width="100%" height="100%" viewBox="0 0 100 100" style={{ overflow: 'visible' }}>
-                <circle cx="50" cy="50" r={radius} className="bg-circle" />
-                <motion.circle 
-                  cx="50" cy="50" r={radius} 
-                  className="progress-circle"
-                  strokeDasharray={circumference}
-                  initial={{ strokeDashoffset: circumference }}
-                  animate={{ strokeDashoffset }}
-                  transition={{ duration: 1, ease: "easeOut" }}
-                />
-              </svg>
-              <div className="circular-text">
-                <span className="percent">{scheduleProgress.toFixed(0)}%</span>
-                <span className="count">{completedCount} / {totalCount}</span>
-              </div>
-            </div>
-          </div>
-          
+          <RestCard today={today} />
+
           <div className="glass-card mini-calendar-card">
             <MiniCalendar selectedDate={selectedDate} onDateSelect={setSelectedDate} />
           </div>
+
+          <LoaCard feed={feed} />
+          <DeerWord today={today} />
         </div>
 
         <div className="home-right-col">
@@ -661,8 +636,9 @@ const HomeView: React.FC = () => {
                     : `${selectedDate.split('-')[1]}월 ${selectedDate.split('-')[2]}일 일정`}
                 </span>
               </h3>
-              <span className="task-count">{totalCount}개</span>
+              <span className="task-count">{completedCount} / {totalCount}</span>
             </div>
+            <div className="hx-mini hx-progress" role="progressbar" aria-label="일정 진행률" aria-valuenow={Math.round(scheduleProgress)} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${scheduleProgress}%` }} /></div>
             
             <form onSubmit={handleQuickAdd} className="quick-add-form">
               <input 
@@ -703,7 +679,13 @@ const HomeView: React.FC = () => {
               )}
             </div>
 
-            <div className="card-header" style={{ marginTop: '24px', marginBottom: '8px' }}>
+          </section>
+
+          <NateCard date={selectedDate} onMore={onNate} />
+          <NewsCard feed={feed} />
+
+          <section className="glass-card today-schedule-card">
+            <div className="card-header" style={{ marginBottom: '8px' }}>
               <h3>📝 주요 메모 (일정용)</h3>
             </div>
             <textarea 

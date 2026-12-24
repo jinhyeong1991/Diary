@@ -50,7 +50,7 @@ export const KOREAN_HOLIDAYS_2027: Record<string, string> = {
   '2027-12-27': '크리스마스 대체공휴일',
 }
 
-const KOREAN_HOLIDAYS: Record<string, string> = { ...KOREAN_HOLIDAYS_2026, ...KOREAN_HOLIDAYS_2027 }
+export const KOREAN_HOLIDAYS: Record<string, string> = { ...KOREAN_HOLIDAYS_2026, ...KOREAN_HOLIDAYS_2027 }
 
 export function getHolidayName(date: string): string | null {
   return KOREAN_HOLIDAYS[date] ?? null
