@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
 import { Check, Clapperboard, FolderOpen, Play, RefreshCw, Square, TriangleAlert } from 'lucide-react'
-import { ask, shortsMonth, type ShortItem, type ShortsStatus } from '../utils/shorts'
+import { ask, itemFromUrl, shortsMonth, type ShortItem, type ShortsStatus } from '../utils/shorts'
 
 const STEPS = ['글 읽기', '대본', '그림', '목소리', '영상']
 const day = (at?: number) => (at ? new Date(at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) : '')
@@ -16,6 +16,8 @@ const ShortsView: React.FC = () => {
   const [tab, setTab] = useState<'blog' | 'goods'>('blog')
   const [picked, setPicked] = useState<ShortItem[]>([])
   const [msg, setMsg] = useState('')
+  const [link, setLink] = useState('')
+  const [linkMsg, setLinkMsg] = useState('')
   const [busy, setBusy] = useState(false)
 
   const refresh = useCallback(async () => {
@@ -62,6 +64,18 @@ const ShortsView: React.FC = () => {
       if (!r?.error && type === 'make') setPicked([])
     } catch { setMsg('확장이 답하지 않아요. 앱을 새로고침해 주세요.') }
     setBusy(false); refresh()
+  }
+  const addLink = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!link.trim()) return
+    const made = itemFromUrl(link)
+    if (typeof made === 'string') { setLinkMsg(made); return }
+    const item = [...posts, ...goods].find(x => x.code && x.code === made.code) ?? made
+    if (isPicked(item)) { setLinkMsg('이미 담은 주소예요.'); return }
+    if (waiting.has(item.url)) { setLinkMsg('지금 만들고 있는 주소예요.'); return }
+    if (picked.length >= 5) { setLinkMsg('한 번에 5개까지 만들 수 있어요.'); return }
+    setPicked([...picked, item]); setLink('')
+    setLinkMsg(item.code && done.has(item.code) ? '담았어요. 전에 만든 적이 있는 글이에요.' : running ? '담았어요. 지금 작업이 끝나면 만들 수 있어요.' : "담았어요. 위에서 '만들기'를 눌러 주세요.")
   }
   const choose = async () => {
     setBusy(true); setMsg('')
@@ -154,6 +168,11 @@ const ShortsView: React.FC = () => {
                 <h3>무엇으로 만들까요?</h3>
                 <button onClick={loadLists}><RefreshCw size={13} /> 새로고침</button>
               </header>
+              <form className="sh-link" onSubmit={addLink}>
+                <input type="text" inputMode="url" value={link} onChange={e => { setLink(e.target.value); setLinkMsg('') }} placeholder="블로그 글이나 상품 주소 붙여넣기" aria-label="글이나 상품 주소" />
+                <button type="submit" disabled={!link.trim()}>담기</button>
+              </form>
+              {linkMsg && <p className="sh-link-msg" role="status">{linkMsg}</p>}
               <div className="hx-tabs" role="group" aria-label="재료">
                 <button className={tab === 'blog' ? 'on' : ''} aria-pressed={tab === 'blog'} onClick={() => setTab('blog')}>블로그 글</button>
                 <button className={tab === 'goods' ? 'on' : ''} aria-pressed={tab === 'goods'} onClick={() => setTab('goods')}>티앤씨 상품</button>

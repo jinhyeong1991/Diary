@@ -46,3 +46,26 @@ export function useShortsAuto() {
     return () => { clearTimeout(first); clearInterval(timer) }
   }, [])
 }
+
+// 붙여넣은 주소를 쇼츠 재료로 정리. 문제가 있으면 이유를 돌려줌
+export function itemFromUrl(text: string): ShortItem | string {
+  let u: URL
+  try { u = new URL(/^https?:\/\//i.test(text.trim()) ? text.trim() : `https://${text.trim()}`) } catch { return '주소를 다시 확인해 주세요.' }
+  u.protocol = 'https:'
+  if (!/\.[a-z]{2,}$/i.test(u.hostname)) return '주소를 다시 확인해 주세요.'
+  if (/^(m\.)?blog\.naver\.com$/.test(u.hostname)) {
+    const parts = u.pathname.split('/').filter(Boolean)
+    const id = u.searchParams.get('blogId') || parts[0]
+    const no = u.searchParams.get('logNo') || parts[1]
+    if (!id || !/^\d+$/.test(no || '')) return '블로그 첫 화면 주소예요. 글 하나를 열어서 그 주소를 넣어 주세요.'
+    return { kind: 'blog', code: `BL${no}`, title: '블로그 글', url: `https://blog.naver.com/${id}/${no}` }
+  }
+  if (/(^|\.)tncrental\.co\.kr$/.test(u.hostname)) {
+    const goods = u.searchParams.get('goods')
+    if (!goods || !/^[A-Z]\d+$/.test(goods)) return '상품 상세 화면을 열어서 그 주소를 넣어 주세요.'
+    return { kind: 'goods', code: goods, title: `티앤씨 상품 ${goods}`, url: `https://${u.hostname}/shop/goods_view.php?goods=${goods}` }
+  }
+  if (u.pathname === '/' && !u.search) return '첫 화면이 아니라 글이나 상품 하나의 주소를 넣어 주세요.'
+  u.hash = ''
+  return { code: '', title: u.hostname.replace(/^www\./, '') + decodeURI(u.pathname).slice(0, 40), url: u.href }
+}

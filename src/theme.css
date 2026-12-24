@@ -1103,3 +1103,10 @@ body { font-synthesis: none; }
 .hx-quick .hx-read { min-height: 50px; font-size: 1rem; }
 .hx-read.alt { background: var(--card-bg); color: var(--primary); border: 1.5px solid var(--card-border); box-shadow: var(--pixel-shadow-sm); }
 @media (max-width: 768px) { .hx-quick { gap: 8px; } .hx-quick .hx-read { padding: 0 8px; font-size: 0.86rem; } }
+
+.sh-link { display: flex; gap: 8px; }
+.sh-link input { flex: 1; min-width: 0; min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--card-border); background: var(--surface-2); color: var(--text-main); }
+.sh-link input:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 1px; }
+.sh-link button { min-height: 44px; padding: 0 22px; border-radius: 99px; background: var(--primary); color: var(--btn-primary-text); font-weight: 700; }
+.sh-link button:disabled { opacity: 0.4; }
+.sh-link-msg { color: var(--primary); font-size: 0.88rem; font-weight: 600; }
