@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import { ExternalLink, MessageCircle, RefreshCw } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { ChevronUp, ExternalLink, MessageCircle, RefreshCw } from 'lucide-react'
 import { KOREAN_HOLIDAYS } from '../utils/koreanHolidays'
 import { localDateStr } from '../utils/dateUtils'
 import { useMyLeave } from '../utils/myLeave'
@@ -44,22 +45,40 @@ const ago = (at?: number) => {
 export const NewsTicker: React.FC<{ feed: Feed | null }> = ({ feed }) => {
   const items = useMemo(() => {
     const all = feed?.news.news ?? []
-    return [...all.filter(i => i.title.includes('[속보]')), ...all.filter(i => !i.title.includes('[속보]'))].slice(0, 8)
+    return [...all.filter(i => i.title.includes('[속보]')), ...all.filter(i => !i.title.includes('[속보]'))].slice(0, 12)
   }, [feed])
   const [i, setI] = useState(0)
   const [hold, setHold] = useState(false)
+  const still = useReducedMotion()
   useEffect(() => {
     if (hold || items.length < 2) return
-    const timer = setInterval(() => setI(n => n + 1), 5000)
+    const timer = setInterval(() => setI(n => n + 1), 3500)
     return () => clearInterval(timer)
   }, [hold, items.length])
   if (!items.length) return null
   const item = items[i % items.length]
+  const breaking = item.title.includes('[속보]')
   return (
-    <div className="hx-ticker" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
-      <span className={`hx-live ${item.title.includes('[속보]') ? '' : 'calm'}`}>{item.title.includes('[속보]') ? '속보' : '뉴스'}</span>
-      <a key={item.link} href={item.link} target="_blank" rel="noopener noreferrer" onFocus={() => setHold(true)} onBlur={() => setHold(false)}>{item.title.replace('[속보]', '').trim()}</a>
-      <small>{ago(item.at)}</small>
+    <div className="hx-ticker" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+      <div className="hx-roll">
+        <AnimatePresence initial={false}>
+          <motion.a
+            key={i}
+            href={item.link}
+            target="_blank"
+            rel="noopener noreferrer"
+            initial={still ? { opacity: 0 } : { y: '100%' }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={still ? { opacity: 0 } : { y: '-100%' }}
+            transition={{ duration: 0.55, ease: [0.4, 0, 0.2, 1] }}
+          >
+            <span className={`hx-live ${breaking ? '' : 'calm'}`}>{breaking ? '속보' : '뉴스'}</span>
+            <span className="hx-roll-title">{item.title.replace('[속보]', '').trim()}</span>
+            <small>{ago(item.at)}</small>
+          </motion.a>
+        </AnimatePresence>
+      </div>
+      <button onClick={() => setI(n => n + 1)} aria-label="다음 뉴스" title="다음 뉴스"><ChevronUp size={18} /></button>
     </div>
   )
 }
