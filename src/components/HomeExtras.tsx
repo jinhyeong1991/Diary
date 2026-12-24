@@ -35,6 +35,8 @@ export function useFeed() {
   return feed
 }
 
+const isPhone = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)
+
 const ago = (at?: number) => {
   if (!at) return ''
   const m = Math.max(0, Math.round((Date.now() - at) / 60000))
@@ -95,9 +97,9 @@ export const NewsCard: React.FC<{ feed: Feed | null }> = ({ feed }) => {
         <h3>실시간 뉴스</h3>
         <a href={naver} target="_blank" rel="noopener noreferrer">네이버에서 보기 <ExternalLink size={13} /></a>
       </header>
-      <div className="hx-tabs" role="group" aria-label="뉴스 분야">
+      {feed && <div className="hx-tabs" role="group" aria-label="뉴스 분야">
         {NEWS_TABS.map(([k, label]) => <button key={k} className={tab === k ? 'on' : ''} aria-pressed={tab === k} onClick={() => choose(k)}>{label}</button>)}
-      </div>
+      </div>}
       {list.length ? (
         <ul className="hx-list">
           {list.map(i => (
@@ -109,7 +111,12 @@ export const NewsCard: React.FC<{ feed: Feed | null }> = ({ feed }) => {
             </li>
           ))}
         </ul>
-      ) : <p className="hx-none">{feed ? '이 분야는 아직 새 소식이 없어요.' : "크롬에 '연차 앱 새 소식' 확장을 한 번 추가하면 여기에 뉴스가 떠요."}</p>}
+      ) : feed ? <p className="hx-none">이 분야는 아직 새 소식이 없어요.</p> : (
+        <>
+          <div className="hx-go">{NEWS_TABS.map(([k, label, url]) => <a key={k} href={url} target="_blank" rel="noopener noreferrer">{label}</a>)}</div>
+          <p className="hx-tip">누르면 네이버 뉴스가 열려요.{!isPhone && " 이 자리에서 바로 보려면 '연차 앱 새 소식' 확장이 있는 크롬으로 열어 주세요."}</p>
+        </>
+      )}
       {feed && <footer className="hx-foot"><RefreshCw size={12} /> {ago(feed.updatedAt)} 갱신 · 세계일보</footer>}
     </section>
   )
@@ -151,7 +158,7 @@ export const LoaCard: React.FC<{ feed: Feed | null }> = ({ feed }) => {
             </li>
           ))}
         </ol>
-      ) : <p className="hx-none">확장을 추가하면 오늘의 화제글이 떠요.</p>}
+      ) : <a className="hx-more" href="https://lostark.inven.co.kr/best/free/daily" target="_blank" rel="noopener noreferrer">오늘의 화제글 보러 가기 <ExternalLink size={14} /></a>}
     </section>
   )
 }
@@ -194,6 +201,19 @@ export const RestCard: React.FC<{ today: string }> = ({ today }) => {
         <li><span>연차 {leave.total}일 새로 채워지는 날</span><b>D-{left(leave.next)}</b></li>
       </ul>
     </section>
+  )
+}
+
+/* ───────── 기록이 없는 브라우저 안내 ───────── */
+export const OtherBrowserNote: React.FC<{ empty: boolean }> = ({ empty }) => {
+  const [hide, setHide] = useState(() => { try { return localStorage.getItem('pulse-other-note') === 'off' } catch { return false } })
+  if (!empty || hide) return null
+  return (
+    <div className="hx-note" role="note">
+      <img src="./winter/deer.png" alt="" />
+      <p><b>이 브라우저에는 아직 기록이 없어요.</b> 일정과 대화 요점은 쓰던 브라우저에만 저장돼요. 전에 쓰셨다면 바탕화면의 '연차 앱 (크롬)'으로 열어 주세요.</p>
+      <button onClick={() => { setHide(true); try { localStorage.setItem('pulse-other-note', 'off') } catch { /* ignore */ } }}>닫기</button>
+    </div>
   )
 }
 
