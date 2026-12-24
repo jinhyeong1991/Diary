@@ -39,6 +39,8 @@ import { initCloudSync, useCloudStore } from './sync/cloudSync'
 import { isCloudEnabled } from './lib/supabase'
 import { LoginButton, LoginBanner, LoginSheet } from './components/LoginPrompt'
 import WorkLogView from './features/WorkLogView'
+import ShortsView from './features/ShortsView'
+import { useShortsAuto } from './utils/shorts'
 import { useFeed, NewsTicker, NewsCard, LoaCard, RestCard, NateCard, DeerWord } from './components/HomeExtras'
 import { useMyLeave } from './utils/myLeave'
 import WorkLogPrompt from './components/WorkLogPrompt'
@@ -60,7 +62,7 @@ function useTodayDate(): string {
 }
 
 // Types
-type ViewType = 'home' | 'today' | 'vacation' | 'scheduler' | 'memo' | 'worklog' | 'nate' | 'dev' | 'team' | 'settings'
+type ViewType = 'home' | 'today' | 'vacation' | 'scheduler' | 'memo' | 'worklog' | 'nate' | 'dev' | 'shorts' | 'team' | 'settings'
 
 const GREETING: Record<TimeSlot, string> = {
   dawn: '고요한 아침 호숫가에서 하루를 시작해 보세요',
@@ -72,6 +74,7 @@ const GREETING: Record<TimeSlot, string> = {
 const App: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [activeView, setActiveView] = useState<ViewType>('home')
+  useShortsAuto()
   const [time, setTime] = useState(new Date())
   const { name } = useUserStore()
   const { mode: skinMode, slot, tick, nextMode } = useSkinStore()
@@ -142,6 +145,7 @@ const App: React.FC = () => {
               <button className={`desktop-nav-item ${activeView === 'worklog' ? 'active' : ''}`} onClick={() => setActiveView('worklog')}>업무기록</button>
               <button className={`desktop-nav-item ${activeView === 'nate' ? 'active' : ''}`} onClick={() => setActiveView('nate')}>네이트온</button>
               <button className={`desktop-nav-item ${activeView === 'dev' ? 'active' : ''}`} onClick={() => setActiveView('dev')}>개발소통</button>
+              <button className={`desktop-nav-item ${activeView === 'shorts' ? 'active' : ''}`} onClick={() => setActiveView('shorts')}>쇼츠</button>
               {isCloudEnabled && <button className={`desktop-nav-item ${activeView === 'team' ? 'active' : ''}`} onClick={() => setActiveView('team')}>팀</button>}
               <button className={`desktop-nav-item ${activeView === 'settings' ? 'active' : ''}`} onClick={() => setActiveView('settings')}>설정</button>
             </nav>
@@ -187,6 +191,7 @@ const App: React.FC = () => {
               {activeView === 'worklog' && <WorkLogView key="worklog" tab="work" />}
               {activeView === 'nate' && <WorkLogView key="nate" tab="nate" />}
               {activeView === 'dev' && <WorkLogView key="dev" tab="dev" />}
+              {activeView === 'shorts' && <ShortsView key="shorts" />}
               {activeView === 'team' && <TeamView key="team" />}
               {activeView === 'settings' && <SettingsView key="settings" />}
             </AnimatePresence>

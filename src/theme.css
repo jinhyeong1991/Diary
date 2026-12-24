@@ -1028,3 +1028,73 @@ body { font-synthesis: none; }
 }
 .hx-read:hover { transform: translateY(-1px); filter: brightness(1.07); }
 .hx-read:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 2px; }
+
+/* ───────── 네이버 쇼츠 ───────── */
+.sh-warn { display: flex; align-items: center; gap: 12px; }
+.sh-warn svg { flex-shrink: 0; color: var(--warning); }
+.sh-warn p, .sh-guide li { line-height: 1.6; }
+.app-container .sh-guide h3 { font-weight: 400; margin-bottom: 10px; }
+.sh-guide ol { padding-left: 20px; }
+.sh-stage-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sh-months { display: inline-flex; padding: 4px; border-radius: 99px; background: var(--surface-2); }
+.sh-months button { min-height: 34px; padding: 0 18px; border-radius: 99px; color: var(--text-sub); font-weight: 700; }
+.sh-months button.on { background: var(--primary); color: var(--btn-primary-text); }
+.sh-count { color: var(--text-sub); }
+.sh-count b { color: var(--primary); font-family: var(--font-pixel); font-weight: 400; font-size: 1.3rem; }
+.sh-go { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 0 8px; text-align: center; }
+.sh-go p { color: var(--text-sub); }
+.sh-go ul { width: 100%; max-width: 620px; list-style: none; }
+.sh-go li { display: flex; align-items: center; gap: 12px; padding: 9px 4px; text-align: left; }
+.sh-go li + li { border-top: 1px solid var(--border-soft); }
+.sh-go li span { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.sh-go li button { color: var(--text-sub); font-size: 0.84rem; min-height: 32px; padding: 0 8px; }
+.sh-go small { color: var(--text-sub); }
+.sh-main {
+  min-height: 52px; padding: 0 34px; border-radius: 99px; background: var(--primary); color: var(--btn-primary-text);
+  font-family: var(--font-pixel); font-size: 1.12rem; box-shadow: var(--pixel-shadow-sm); transition: transform 0.15s, filter 0.15s;
+}
+.sh-main:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
+.sh-main:disabled { opacity: 0.45; cursor: not-allowed; }
+.sh-run { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 22px 0 6px; text-align: center; }
+.sh-run ol { display: flex; width: 100%; max-width: 560px; list-style: none; }
+.sh-run li { position: relative; flex: 1; color: var(--text-sub); font-size: 0.85rem; font-weight: 600; }
+.sh-run li::before { content: ''; position: absolute; top: 16px; right: 50%; width: 100%; height: 3px; background: var(--surface-3); }
+.sh-run li:first-child::before { display: none; }
+.sh-run li.done::before, .sh-run li.on::before { background: var(--primary); }
+.sh-run li i { position: relative; display: grid; place-items: center; width: 34px; height: 34px; margin: 0 auto 6px; border-radius: 50%; background: var(--surface-3); font-style: normal; }
+.sh-run li.done i { background: var(--primary); color: var(--btn-primary-text); }
+.sh-run li.on { color: var(--primary); }
+.sh-run li.on i { background: var(--card-bg); box-shadow: 0 0 0 3px var(--primary); animation: shPulse 1.4s ease-in-out infinite; }
+@keyframes shPulse { 50% { box-shadow: 0 0 0 7px var(--primary-soft); } }
+.sh-run p { min-height: 1.5em; color: var(--text-sub); }
+.sh-msg { margin-top: 12px; text-align: center; color: var(--primary); font-weight: 600; }
+.sh-fail { margin-top: 14px; padding: 12px 16px; border-radius: 14px; background: var(--surface-2); line-height: 1.55; }
+.sh-fail b { color: var(--danger); }
+.sh-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: start; }
+.sh-side { display: flex; flex-direction: column; gap: 16px; }
+.sh-list { list-style: none; max-height: 520px; overflow-y: auto; }
+.sh-list li + li { border-top: 1px solid var(--border-soft); }
+.sh-list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 6px; border-radius: 10px; color: var(--text-main); text-align: left; }
+.sh-list button:hover:not(:disabled), .sh-list button.on { background: var(--surface-2); }
+.sh-list i { display: grid; place-items: center; width: 22px; height: 22px; flex-shrink: 0; border-radius: 7px; border: 2px solid var(--card-border); }
+.sh-list .on i { background: var(--primary); border-color: var(--primary); color: var(--btn-primary-text); }
+.sh-list span { flex: 1; min-width: 0; line-height: 1.45; overflow-wrap: anywhere; }
+.sh-list small { flex-shrink: 0; color: var(--text-sub); font-size: 0.78rem; }
+.sh-list small.ok { padding: 2px 9px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+.sh-files { list-style: none; }
+.sh-files li { display: flex; align-items: center; gap: 12px; padding: 9px 0; }
+.sh-files button { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; background: var(--primary); color: var(--btn-primary-text); }
+.sh-files span { display: block; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.sh-files small { color: var(--text-sub); }
+.sh-files em { color: var(--danger); font-style: normal; font-weight: 600; }
+.sh-auto { display: flex; align-items: center; gap: 12px; }
+.sh-auto > div { flex: 1; min-width: 0; }
+.sh-auto small { display: block; margin-top: 3px; color: var(--text-sub); line-height: 1.45; }
+.sh-auto select { min-height: 38px; padding: 0 8px; border-radius: 10px; border: 1.5px solid var(--card-border); background: var(--surface-2); color: var(--text-main); }
+.sh-switch { position: relative; width: 52px; height: 30px; flex-shrink: 0; border-radius: 99px; background: var(--surface-3); transition: background 0.2s; }
+.sh-switch i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgba(20, 40, 80, 0.3); transition: transform 0.2s; }
+.sh-switch.on { background: var(--primary); }
+.sh-switch.on i { transform: translateX(22px); }
+.sh-main:focus-visible, .sh-list button:focus-visible, .sh-files button:focus-visible, .sh-switch:focus-visible, .sh-months button:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 2px; }
+@media (max-width: 900px) { .sh-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .sh-run li.on i { animation: none; } }
