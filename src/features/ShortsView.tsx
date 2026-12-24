@@ -1,10 +1,40 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, Clapperboard, FolderOpen, Play, RefreshCw, Square, TriangleAlert } from 'lucide-react'
-import { ask, itemFromUrl, shortsMonth, type ShortItem, type ShortsStatus } from '../utils/shorts'
+import { Check, ChevronDown, Clapperboard, Copy, FolderOpen, Play, RefreshCw, Square, TriangleAlert } from 'lucide-react'
+import { ask, factLines, itemFromUrl, sceneLines, shortsMonth, uploadBrief, type ShortFile, type ShortItem, type ShortsStatus } from '../utils/shorts'
 
 const STEPS = ['글 읽기', '대본', '그림', '목소리', '영상']
 const day = (at?: number) => (at ? new Date(at).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) : '')
+
+const CopyButton: React.FC<{ text: string; label: string; main?: boolean }> = ({ text, label, main }) => {
+  const [state, setState] = useState<'' | 'ok' | 'fail'>('')
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); setState('ok') } catch { setState('fail') }
+    setTimeout(() => setState(''), 2000)
+  }
+  return (
+    <button className={main ? 'sh-copy-main' : 'sh-copy'} onClick={copy}>
+      {state === 'ok' ? <Check size={15} /> : <Copy size={15} />} {state === 'ok' ? '복사했어요' : state === 'fail' ? '다시 눌러 주세요' : label}
+    </button>
+  )
+}
+
+const ShortDetail: React.FC<{ file: ShortFile }> = ({ file }) => {
+  const i = file.info ?? {}
+  const scenes = sceneLines(i)
+  const facts = factLines(i)
+  return (
+    <div className="sh-detail">
+      <CopyButton main label="Grok에게 줄 글 전체 복사" text={uploadBrief(file)} />
+      {!!i.title && <div><h4>제목 <CopyButton label="복사" text={i.title} /></h4><p>{i.title}</p></div>}
+      {!!i.description && <div><h4>설명글 <CopyButton label="복사" text={i.description} /></h4><p>{i.description}</p></div>}
+      {!!i.hashtags && <div><h4>해시태그 <CopyButton label="복사" text={i.hashtags} /></h4><p>{i.hashtags}</p></div>}
+      {!!scenes.length && <div><h4>영상 내용</h4><ol>{scenes.map((s, n) => <li key={n}>{s}</li>)}</ol></div>}
+      {!!facts.length && <div><h4>{i.detail?.kind === 'blog' ? '원본 글 정보' : '제품 정보'}</h4><ul>{facts.map(x => <li key={x}>{x}</li>)}</ul></div>}
+      {!!i.page && <a href={i.page} target="_blank" rel="noopener noreferrer">{i.detail?.kind === 'blog' ? '원본 글' : '상품 페이지'} 열기</a>}
+    </div>
+  )
+}
 
 const ShortsView: React.FC = () => {
   const [month, setMonth] = useState(shortsMonth)
@@ -17,6 +47,7 @@ const ShortsView: React.FC = () => {
   const [picked, setPicked] = useState<ShortItem[]>([])
   const [msg, setMsg] = useState('')
   const [link, setLink] = useState('')
+  const [open, setOpen] = useState<string | null>(null)
   const [linkMsg, setLinkMsg] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -51,6 +82,9 @@ const ShortsView: React.FC = () => {
   const stuck = !!now && !now.end && !running
   const list = tab === 'blog' ? posts : goods
   const ended = !!now?.end
+  // 가장 최근에 만든 쇼츠는 내용을 펼쳐서 보여 줌
+  const newest = st?.server.files[0]?.path
+  useEffect(() => { if (newest) setOpen(newest) }, [newest])
   const endCount = now?.count ?? 0
   useEffect(() => { if (ended) setMsg(m => (m.startsWith('제작을 시작') ? (endCount ? `쇼츠 ${endCount}개를 완성했어요!` : '') : m)) }, [ended, endCount])
   const isPicked = (i: ShortItem) => picked.some(p => p.url === i.url)
@@ -206,8 +240,11 @@ const ShortsView: React.FC = () => {
                       const made = st.made.find(m => m.path === f.path)
                       return (
                         <li key={f.path}>
-                          <button onClick={() => call('play', { path: f.path }, '')} aria-label={`${f.name} 재생`}><Play size={15} /></button>
-                          <div><span>{f.name.replace(/_/g, ' ')}</span><small>{day(f.at)} · {f.mb}MB{!!made && made.warn + made.qc > 0 && <em> · 확인할 장면 {made.warn + made.qc}개</em>}</small></div>
+                          <div className="sh-file">
+                          <button className="sh-play" onClick={() => call('play', { path: f.path }, '')} aria-label={`${f.name} 재생`}><Play size={15} /></button>
+                          <button className="sh-name" aria-expanded={open === f.path} onClick={() => setOpen(open === f.path ? null : f.path)}><span>{f.name.replace(/_/g, ' ')}</span><small>{day(f.at)} · {f.mb}MB{!!made && made.warn + made.qc > 0 && <em> · 확인할 장면 {made.warn + made.qc}개</em>}</small><ChevronDown size={18} className={open === f.path ? 'up' : ''} /></button>
+                          </div>
+                          {open === f.path && (f.info ? <ShortDetail file={f} /> : <p className="sh-old">영상 서버 창을 닫고 서버실행.bat을 다시 켜면 설명글과 내용이 보여요.</p>)}
                         </li>
                       )
                     })}
