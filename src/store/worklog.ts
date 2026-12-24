@@ -2,13 +2,13 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { localDateStr } from '../utils/dateUtils'
 import { getHolidayName } from '../utils/koreanHolidays'
-import { useScheduleStore, useUserStore } from './useStore'
+import { useMemoStore, useScheduleStore, useUserStore } from './useStore'
 
 /* ───────── 업무기록 (이 브라우저에만 저장, 서버·GitHub 로 보내지 않음) ───────── */
 
 export const WORK_KINDS = ['요청', '결정', '문제', '조치', '일정', '참고'] as const
 export const WORK_STATUSES = ['진행 중', '완료', '확인 필요'] as const
-export const WORK_SOURCES = ['카카오톡', '네이트온', '직접 입력'] as const
+export const WORK_SOURCES = ['카카오톡', '네이트온', '메일', '직접 입력'] as const
 export type WorkKind = typeof WORK_KINDS[number]
 export type WorkStatus = typeof WORK_STATUSES[number]
 export type WorkSource = typeof WORK_SOURCES[number]
@@ -161,6 +161,17 @@ export function addAutoTasks(date: string, items: AutoTask[]): { added: string[]
   return { added, skipped }
 }
 
+// 이미 살펴본 메일 번호. 사용자가 지운 할 일이 다음 확인 때 다시 들어오지 않게 함 (최근 1000개)
+const SEEN_KEY = 'pulse-mail-seen'
+function readSeen(): string[] {
+  try { const v = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); return Array.isArray(v) ? v.map(String) : [] } catch { return [] }
+}
+function markSeen(ids: string[]) {
+  const all = [...new Set([...readSeen(), ...ids.map(String)])].slice(-1000)
+  localStorage.setItem(SEEN_KEY, JSON.stringify(all))
+  return all.length
+}
+
 /* ───────── 자동 기록 작업이 쓰는 창구 ───────── */
 declare global {
   interface Window {
@@ -169,6 +180,8 @@ declare global {
       add: (items: Array<Partial<WorkEntry>>) => { added: number; skipped: number }
       list: (date?: string) => WorkEntry[]
       addTasks: (date: string, items: AutoTask[]) => { added: string[]; skipped: string[] }
+      unseen: (ids: string[]) => string[]
+      markSeen: (ids: string[]) => number
       tasks: (date: string) => Array<{ time: number; task: string; completed: boolean }>
     }
   }
@@ -178,5 +191,16 @@ window.pulseWorklog = {
   add: (items) => useWorkLogStore.getState().addEntries(items),
   list: (date) => useWorkLogStore.getState().entries.filter(e => !date || e.date === date),
   addTasks: addAutoTasks,
+  unseen: (ids) => { const seen = new Set(readSeen()); return ids.filter(id => !seen.has(id)) },
+  markSeen,
   tasks: (date) => (useScheduleStore.getState().schedules[date] || []).map(({ time, task, completed }) => ({ time, task, completed })),
 }
+
+/* ───────── 여러 창 맞추기 ─────────
+ * 다른 창이나 자동 작업이 저장한 내용을 바로 불러와, 오래된 내용으로 덮어쓰지 않게 함 */
+window.addEventListener('storage', (e) => {
+  if (e.key === 'user-storage') useUserStore.persist.rehydrate()
+  if (e.key === 'schedule-storage') useScheduleStore.persist.rehydrate()
+  if (e.key === 'memo-storage') useMemoStore.persist.rehydrate()
+  if (e.key === 'worklog-storage') useWorkLogStore.persist.rehydrate()
+})
