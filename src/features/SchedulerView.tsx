@@ -49,21 +49,21 @@ const SchedulerView: React.FC = () => {
     >
       <div className="retro-view-banner">
         <div className="retro-view-banner-left">
-          <img src="./retro/robot.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
+          <img src="./winter/snowman.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
           <div>
-            <div className="retro-view-banner-title">DAILY QUEST LOG · 시간별 일정</div>
-            <div className="retro-view-banner-sub">오늘의 퀘스트를 클리어하고 경험치(XP)를 채우세요!</div>
+            <div className="retro-view-banner-title">하루의 발자국 · 시간별 일정</div>
+            <div className="retro-view-banner-sub">오늘 할 일을 하나씩 마무리해 보세요</div>
           </div>
         </div>
-        <img src="./retro/slime.png" alt="" className="retro-sprite" style={{ width: '30px', height: '30px' }} />
+        <img src="./winter/bunny.png" alt="" className="retro-sprite" style={{ width: '30px', height: '30px' }} />
       </div>
 
       <section className="glass-card scheduler-header">
         <DayNav date={selectedDate} onChange={setSelectedDate} />
         <div className="sched-summary">
           <div className="sched-summary-text">
-            <strong>{totalCount === 0 ? '등록된 퀘스트 없음' : `${completedCount} / ${totalCount} 퀘스트 완료`}</strong>
-            <span>{totalCount === 0 ? '아래에서 시간과 할 일을 추가하세요' : progress === 100 ? 'STAGE CLEAR! 오늘 할 일을 모두 끝냈어요 🎉' : `남은 퀘스트 ${totalCount - completedCount}개`}</span>
+            <strong>{totalCount === 0 ? '등록된 일정 없음' : `${completedCount} / ${totalCount} 일정 완료`}</strong>
+            <span>{totalCount === 0 ? '아래에서 시간과 할 일을 추가하세요' : progress === 100 ? '오늘 할 일을 모두 끝냈어요 🎉' : `남은 퀘스트 ${totalCount - completedCount}개`}</span>
             <div className="sched-bar"><div style={{ width: `${progress}%` }} /></div>
           </div>
           <span className="pill">{progress.toFixed(0)}%</span>
@@ -97,7 +97,7 @@ const SchedulerView: React.FC = () => {
       <section className="timeline-section">
         {sortedSchedules.length === 0 ? (
           <div className="glass-card empty-timeline">
-            <img src="./retro/star-block.png" alt="" className="retro-sprite" style={{ width: '40px', height: '40px', marginBottom: '8px' }} />
+            <img src="./winter/app.png" alt="" className="retro-sprite" style={{ width: '40px', height: '40px', marginBottom: '8px' }} />
             <p>이 날 등록된 일정이 없습니다.<br />위 입력칸에 할 일을 적고 + 를 눌러 추가하세요.</p>
           </div>
         ) : (
@@ -178,7 +178,7 @@ const SchedulerView: React.FC = () => {
         }
         .add-btn {
           background: var(--accent-gold);
-          color: #181818;
+          color: #1B3558;
           width: 44px;
           height: 44px;
           border-radius: var(--radius-sm);

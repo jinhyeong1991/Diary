@@ -126,13 +126,13 @@ const VacationView: React.FC = () => {
       {/* 레트로 상단 배너 */}
       <div className="retro-view-banner">
         <div className="retro-view-banner-left">
-          <img src="./retro/runner.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
+          <img src="./winter/deer.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
           <div>
-            <div className="retro-view-banner-title">1-UP REST STAGE · 연차 월드맵</div>
-            <div className="retro-view-banner-sub">나의 휴식 코인과 팀원 연차 일정을 한눈에 관리하세요</div>
+            <div className="retro-view-banner-title">겨울 쉼표 · 연차 캘린더</div>
+            <div className="retro-view-banner-sub">나의 남은 연차와 팀원 연차 일정을 한눈에 관리하세요</div>
           </div>
         </div>
-        <img src="./retro/star-block.png" alt="" className="retro-sprite" style={{ width: '28px', height: '28px' }} />
+        <img src="./winter/app.png" alt="" className="retro-sprite" style={{ width: '28px', height: '28px' }} />
       </div>
 
       {/* 나의 연차 카드 */}
@@ -310,7 +310,7 @@ const VacationView: React.FC = () => {
                 {hasVacation && (
                   <div className="cal-vacation-names">
                     {vacEntries.slice(0, 2).map(({ member, type }) => (
-                      <span key={member.id} className={`cal-member-name ${type === 'half' ? 'cal-half-name' : ''}`} style={{ color: member.color }}>
+                      <span key={member.id} className={`cal-member-name ${type === 'half' ? 'cal-half-name' : ''}`} style={{ '--m-color': member.color } as React.CSSProperties}>
                         {type === 'half' ? '½' : ''}{member.name}
                       </span>
                     ))}
@@ -405,7 +405,7 @@ const VacationView: React.FC = () => {
 
         {monthVacationList.length === 0 ? (
           <div className="empty-vacation-list">
-            <img src="./retro/ghost.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px', marginBottom: '6px' }} />
+            <img src="./winter/owl.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px', marginBottom: '6px' }} />
             <p>이번 달 등록된 연차가 없습니다.</p>
             <p>달력에서 날짜를 클릭하여 연차를 추가하세요.</p>
           </div>
@@ -460,7 +460,7 @@ const VacationView: React.FC = () => {
         .vac-summary-header { display: flex; justify-content: space-between; align-items: center; }
         .vac-edit-btn {
           font-family: var(--font-pixel);
-          color: #181818;
+          color: #1B3558;
           background: var(--accent-gold);
           border: 2px solid var(--card-border);
           box-shadow: var(--pixel-shadow-sm);
@@ -532,8 +532,8 @@ const VacationView: React.FC = () => {
           background: var(--card-bg); border: 2px solid var(--card-border); border-radius: var(--radius-sm);
         }
         .mdc-badge {
-          color: #181818; font-family: var(--font-pixel); font-size: 0.75rem; font-weight: 700;
-          padding: 2px 8px; border-radius: 3px; border: 1px solid #181818; white-space: nowrap;
+          color: #1B3558; font-family: var(--font-pixel); font-size: 0.75rem; font-weight: 700;
+          padding: 2px 8px; border-radius: 3px; border: 1px solid #1B3558; white-space: nowrap;
         }
         .mdc-type { font-size: 0.78rem; font-weight: 700; color: var(--text-sub); }
 
@@ -543,7 +543,7 @@ const VacationView: React.FC = () => {
         .calendar-nav { display: flex; align-items: center; gap: 6px; }
         .month-label { font-family: var(--font-pixel); font-weight: 700; font-size: 0.9rem; min-width: 82px; text-align: center; }
         .cal-nav-btn {
-          color: #181818; background: var(--accent-gold);
+          color: #1B3558; background: var(--accent-gold);
           border: 2px solid var(--card-border); box-shadow: var(--pixel-shadow-sm);
           width: 38px; height: 38px; border-radius: var(--radius-sm);
           display: flex; align-items: center; justify-content: center;
@@ -573,9 +573,9 @@ const VacationView: React.FC = () => {
           border-color: var(--card-border) !important;
           box-shadow: var(--pixel-shadow-sm);
         }
-        .cal-cell.is-selected .cal-day-num { color: #181818; font-weight: 800; }
-        .cal-cell.is-selected .cal-member-name { color: #181818 !important; }
-        .cal-cell.is-selected .cal-member-more { color: #181818; }
+        .cal-cell.is-selected .cal-day-num { color: #1B3558; font-weight: 800; }
+        .cal-cell.is-selected .cal-member-name { color: #1B3558 !important; }
+        .cal-cell.is-selected .cal-member-more { color: #1B3558; }
         .cal-vacation-names {
           display: flex; flex-direction: column;
           align-items: center; gap: 1px; width: 100%;
@@ -621,8 +621,8 @@ const VacationView: React.FC = () => {
         }
         .vacation-badge {
           font-family: var(--font-pixel);
-          font-size: 0.68rem; background: var(--warning); color: #181818;
-          border: 1px solid #181818;
+          font-size: 0.68rem; background: var(--warning); color: #1B3558;
+          border: 1px solid #1B3558;
           padding: 1px 6px; border-radius: 3px; margin-left: 2px;
         }
         .half-badge { background: var(--accent-cyan); }
@@ -641,7 +641,7 @@ const VacationView: React.FC = () => {
           display: flex; align-items: center; gap: 6px;
           min-height: 40px;
           font-family: var(--font-pixel);
-          background: var(--accent-gold); color: #181818;
+          background: var(--accent-gold); color: #1B3558;
           border: 2px solid var(--card-border); box-shadow: var(--pixel-shadow-sm);
           padding: 6px 12px; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 700;
         }
@@ -673,8 +673,8 @@ const VacationView: React.FC = () => {
         }
         .event-date-badge {
           display: flex; flex-direction: column; align-items: center;
-          min-width: 46px; background: var(--warning); color: #181818;
-          border: 2px solid #181818;
+          min-width: 46px; background: var(--warning); color: #1B3558;
+          border: 2px solid #1B3558;
           border-radius: var(--radius-sm); padding: 4px 6px;
           font-family: var(--font-pixel);
         }

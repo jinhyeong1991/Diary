@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { 
+import { Sunrise, Sunset, 
   Calendar, 
   Clock, 
   StickyNote, 
@@ -18,6 +18,7 @@ import {
   CloudOff,
   CloudSun
 } from 'lucide-react'
+import { useSkinStore, SLOT_LABEL, type TimeSlot } from './utils/skin'
 import { useUserStore, useScheduleStore, useMemoStore } from './store/useStore'
 import {
   loadHandle, saveHandle, clearHandle,
@@ -57,11 +58,19 @@ function useTodayDate(): string {
 // Types
 type ViewType = 'home' | 'today' | 'vacation' | 'scheduler' | 'memo' | 'team' | 'settings'
 
+const GREETING: Record<TimeSlot, string> = {
+  dawn: '고요한 아침 호숫가에서 하루를 시작해 보세요',
+  day: '포근한 겨울 숲에서 오늘의 일정과 연차를 확인해보세요',
+  dusk: '노을이 지고 있어요. 남은 일정을 천천히 마무리해 보세요',
+  night: '오로라가 뜬 밤이에요. 오늘도 수고 많으셨어요',
+}
+
 const App: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [activeView, setActiveView] = useState<ViewType>('home')
   const [time, setTime] = useState(new Date())
-  const { theme, toggleTheme, name } = useUserStore()
+  const { name } = useUserStore()
+  const { mode: skinMode, slot, tick, nextMode } = useSkinStore()
   const cloudStatus = useCloudStore(s => s.status)
   const [loginOpen, setLoginOpen] = useState(false)
   const closeLogin = useCallback(() => setLoginOpen(false), [])
@@ -72,20 +81,23 @@ const App: React.FC = () => {
 
   // App initialization
   useEffect(() => {
-    // Apply theme
-    document.documentElement.setAttribute('data-theme', theme)
-
     // Simulate loading
     const timer = setTimeout(() => setLoading(false), 2000)
 
     // Clock update
-    const clockTimer = setInterval(() => setTime(new Date()), 1000)
+    const clockTimer = setInterval(() => { setTime(new Date()); tick() }, 1000)
 
     return () => {
       clearTimeout(timer)
       clearInterval(clockTimer)
     }
-  }, [theme])
+  }, [tick])
+
+  // 시간대 스킨 적용 (밤에는 어두운 화면)
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', slot === 'night' ? 'dark' : 'light')
+    document.documentElement.setAttribute('data-time', slot)
+  }, [slot])
 
   // 3시간마다 D:\My-Local-Pulse\save 에 자동 저장
   useEffect(() => {
@@ -110,7 +122,7 @@ const App: React.FC = () => {
           <header className="desktop-header">
             <div className="header-left">
               <div className="logo" onClick={() => setActiveView('home')} style={{ cursor: 'pointer' }}>
-                <img src="./retro/star-block.png" alt="?" className="retro-sprite sprite-block" />
+                <img src="./winter/app.png" alt="?" className="retro-sprite sprite-block" />
                 <span>My-Local-Pulse</span>
               </div>
             </div>
@@ -141,8 +153,14 @@ const App: React.FC = () => {
                   {cloudStatus === 'synced' || cloudStatus === 'syncing' ? <Cloud size={20} /> : <CloudOff size={20} />}
                 </button>
               )}
-              <button onClick={toggleTheme} className="theme-toggle" aria-label="테마 전환">
-                {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
+              <button
+                onClick={nextMode}
+                className="theme-toggle"
+                aria-label={`시간대 스킨: ${skinMode === 'auto' ? `자동(${SLOT_LABEL[slot]})` : SLOT_LABEL[slot]}`}
+                title="누를 때마다 자동 → 아침 → 낮 → 노을 → 밤"
+              >
+                {slot === 'dawn' ? <Sunrise size={18} /> : slot === 'dusk' ? <Sunset size={18} /> : slot === 'night' ? <Moon size={18} /> : <Sun size={18} />}
+                <span>{skinMode === 'auto' ? '자동' : SLOT_LABEL[slot]}</span>
               </button>
               <div className="user-profile">
                 <span>{name}님</span>
@@ -217,7 +235,7 @@ const App: React.FC = () => {
           font-family: var(--font-pixel);
           font-size: 1rem;
           font-weight: 700;
-          color: #181818;
+          color: #1B3558;
           background: var(--accent-gold);
           border: 2px solid var(--card-border);
           box-shadow: var(--pixel-shadow-sm);
@@ -343,7 +361,7 @@ const App: React.FC = () => {
         }
 
         .desktop-nav-item.active {
-          color: #181818;
+          color: #1B3558;
           background-color: var(--accent-gold);
           border-color: var(--card-border);
           box-shadow: var(--pixel-shadow-sm);
@@ -435,7 +453,7 @@ const WorkCountdown: React.FC = () => {
   return (
     <div className="glass-card stat-card" title={`근무 진행률 ${percent.toFixed(0)}%`}>
       <h3>
-        <img src="./retro/runner.png" alt="" className="retro-sprite" style={{ width: '22px', height: '22px' }} />
+        <img src="./winter/deer.png" alt="" className="retro-sprite" style={{ width: '22px', height: '22px' }} />
         퇴근 타이머
       </h3>
       <div className="vacation-value" style={{ color: isWorking ? 'var(--primary)' : 'var(--text-main)' }}>
@@ -447,7 +465,8 @@ const WorkCountdown: React.FC = () => {
 
 // Sub-components for views
 const HomeView: React.FC = () => {
-  const { theme, totalVacation, usedVacation, name, teamMembers, teamVacations, teamHalfDayVacations, setTeamVacationType, addTeamMember, removeTeamMember } = useUserStore()
+  const slot = useSkinStore(s => s.slot)
+  const { totalVacation, usedVacation, name, teamMembers, teamVacations, teamHalfDayVacations, setTeamVacationType, addTeamMember, removeTeamMember } = useUserStore()
   const { schedules, addSchedule, toggleSchedule, deleteSchedule, editSchedule, holidays, toggleHoliday, personalLeave, personalHalfLeave, setPersonalLeaveType } = useScheduleStore()
   const { memos, setMemo, ideaMemos, setIdeaMemo } = useMemoStore()
 
@@ -549,23 +568,31 @@ const HomeView: React.FC = () => {
       {/* 픽셀 레트로 스테이지 히어로 배너 */}
       <section
         className="welcome-card glass-card"
-        style={{
-          backgroundImage: theme === 'dark'
-            ? 'url(./retro/night-banner.jpg)'
-            : 'url(./retro/day-banner.jpg)'
-        }}
       >
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={slot}
+            className="scene-layer"
+            style={{ backgroundImage: `url(./winter/${slot}-banner.jpg)` }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1.6, ease: 'easeInOut' }}
+            aria-hidden="true"
+          />
+        </AnimatePresence>
+        <div className="snow-layer" aria-hidden="true" />
         <div className="retro-signboard">
           <h2>{name}님, 좋은 하루입니다!</h2>
-          <p>STAGE 1 · 오늘의 퀘스트와 연차를 확인해보세요!</p>
+          <p>{GREETING[slot]}</p>
         </div>
 
         {/* 배너 바닥 위를 실제로 걸어다니고 점프하는 GIF 캐릭터들 */}
         <div className="retro-stage-track" aria-hidden="true">
-          <img src="./retro/runner.png" alt="" className="retro-sprite sprite-runner" />
-          <img src="./retro/robot.png" alt="" className="retro-sprite sprite-robot" />
-          <img src="./retro/slime.png" alt="" className="retro-sprite sprite-slime" />
-          <img src="./retro/ghost.png" alt="" className="retro-sprite sprite-ghost" />
+          <img src="./winter/deer.png" alt="" className="retro-sprite sprite-runner" />
+          <img src="./winter/snowman.png" alt="" className="retro-sprite sprite-robot" />
+          <img src="./winter/bunny.png" alt="" className="retro-sprite sprite-slime" />
+          <img src="./winter/owl.png" alt="" className="retro-sprite sprite-ghost" />
         </div>
       </section>
 
@@ -574,7 +601,7 @@ const HomeView: React.FC = () => {
           <div className="stat-row">
             <div className="glass-card stat-card" title={`연차 사용률 ${vacationProgress.toFixed(0)}%`}>
               <h3>
-                <img src="./retro/star-block.png" alt="" className="retro-sprite" style={{ width: '22px', height: '22px' }} />
+                <img src="./winter/app.png" alt="" className="retro-sprite" style={{ width: '22px', height: '22px' }} />
                 나의 남은 연차
               </h3>
               <div className="vacation-value">{vacationRemaining.toFixed(1)}<span>일</span></div>
@@ -584,8 +611,8 @@ const HomeView: React.FC = () => {
 
           <div className="glass-card stat-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <h3 style={{ alignSelf: 'flex-start', width: '100%', marginBottom: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>⚔️ 일정 진행률 (XP)</span>
-              <img src="./retro/robot.png" alt="" className="retro-sprite" style={{ width: '26px', height: '26px' }} />
+              <span>❄️ 일정 진행률</span>
+              <img src="./winter/snowman.png" alt="" className="retro-sprite" style={{ width: '26px', height: '26px' }} />
             </h3>
             <div className="circular-progress-container" style={{ width: '70%', maxWidth: '350px', aspectRatio: '1/1' }}>
               <svg className="circular-progress" width="100%" height="100%" viewBox="0 0 100 100" style={{ overflow: 'visible' }}>
@@ -615,10 +642,10 @@ const HomeView: React.FC = () => {
           <section className="glass-card today-schedule-card">
             <div className="card-header">
               <h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <img src="./retro/star-block.png" alt="" className="retro-sprite" style={{ width: '24px', height: '24px' }} />
+                <img src="./winter/app.png" alt="" className="retro-sprite" style={{ width: '24px', height: '24px' }} />
                 <span>
                   {selectedDate === localDateStr()
-                    ? '오늘의 일정 퀘스트'
+                    ? '오늘의 일정'
                     : `${selectedDate.split('-')[1]}월 ${selectedDate.split('-')[2]}일 일정`}
                 </span>
               </h3>
@@ -638,7 +665,7 @@ const HomeView: React.FC = () => {
             <div className="home-task-list">
               {daySchedules.length === 0 ? (
                 <div className="empty-tasks">
-                  <img src="./retro/slime.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px', marginBottom: '6px' }} />
+                  <img src="./winter/bunny.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px', marginBottom: '6px' }} />
                   <div>등록된 일정이 없습니다. 일정을 추가해보세요!</div>
                 </div>
               ) : (
@@ -740,7 +767,7 @@ const HomeView: React.FC = () => {
                       minHeight: '42px',
                       padding: '10px',
                       background: isFullLeave ? 'var(--warning)' : isHalfLeave ? 'var(--accent-cyan)' : 'var(--surface-2)',
-                      color: (isFullLeave || isHalfLeave) ? '#181818' : 'var(--warning)',
+                      color: (isFullLeave || isHalfLeave) ? '#1B3558' : 'var(--warning)',
                       border: '2px solid var(--card-border)',
                       boxShadow: 'var(--pixel-shadow-sm)',
                       borderRadius: 'var(--radius-sm)',
@@ -956,7 +983,7 @@ const HomeView: React.FC = () => {
           font-family: var(--font-pixel);
           font-size: 0.78rem;
           background: var(--accent-gold);
-          color: #181818;
+          color: #1B3558;
           border: 2px solid var(--card-border);
           box-shadow: var(--pixel-shadow-sm);
           padding: 2px 8px;
@@ -1108,17 +1135,17 @@ const HomeView: React.FC = () => {
           font-family: var(--font-pixel);
           font-size: 0.68rem;
           background: var(--warning);
-          color: #181818;
+          color: #1B3558;
           padding: 2px 5px;
           border-radius: 3px;
-          border: 1px solid #181818;
+          border: 1px solid #1B3558;
           margin-left: 2px;
           font-weight: 700;
         }
 
         .badge-vac-tag.half {
           background: var(--accent-cyan);
-          color: #181818;
+          color: #1B3558;
         }
 
         .remove-badge-btn {
@@ -1128,7 +1155,7 @@ const HomeView: React.FC = () => {
           background: var(--danger);
           color: white;
           border-radius: 3px;
-          border: 1.5px solid #181818;
+          border: 1.5px solid #1B3558;
           width: 20px;
           height: 20px;
           display: flex;
@@ -1150,7 +1177,7 @@ const HomeView: React.FC = () => {
           min-height: 38px;
           font-family: var(--font-pixel);
           font-size: 0.8rem;
-          color: #181818;
+          color: #1B3558;
           background: var(--accent-gold);
           border: 2px solid var(--card-border);
           box-shadow: var(--pixel-shadow-sm);
@@ -1564,7 +1591,7 @@ const MiniCalendar: React.FC<MiniCalendarProps> = ({ selectedDate, onDateSelect 
           color: var(--text-main);
         }
         .cal-nav-btn {
-          color: #181818;
+          color: #1B3558;
           background: var(--accent-gold);
           border: 2px solid var(--card-border);
           box-shadow: var(--pixel-shadow-sm);
@@ -1613,7 +1640,7 @@ const MiniCalendar: React.FC<MiniCalendarProps> = ({ selectedDate, onDateSelect 
           flex-shrink: 0;
         }
         .day-cell.selected .memo-dot {
-          background: #181818;
+          background: #1B3558;
         }
         .day-cell.is-holiday .memo-dot {
           background: var(--danger);
@@ -1654,7 +1681,7 @@ const MiniCalendar: React.FC<MiniCalendarProps> = ({ selectedDate, onDateSelect 
         .day-cell.is-personal-leave.selected {
           background: var(--warning) !important;
           border-color: var(--card-border);
-          color: #181818 !important;
+          color: #1B3558 !important;
         }
         .day-cell.is-personal-half-leave {
           background: var(--cyan-soft);
@@ -1665,7 +1692,7 @@ const MiniCalendar: React.FC<MiniCalendarProps> = ({ selectedDate, onDateSelect 
         .day-cell.is-personal-half-leave.selected {
           background: var(--accent-cyan) !important;
           border-color: var(--card-border);
-          color: #181818 !important;
+          color: #1B3558 !important;
         }
         .day-cell.has-team-vacation {
           border: 2px solid var(--warning);
@@ -1674,7 +1701,7 @@ const MiniCalendar: React.FC<MiniCalendarProps> = ({ selectedDate, onDateSelect 
           background: var(--accent-gold) !important;
           border-color: var(--card-border) !important;
           box-shadow: var(--pixel-shadow-sm);
-          color: #181818 !important;
+          color: #1B3558 !important;
           font-weight: 800;
         }
       `}</style>
@@ -1709,13 +1736,13 @@ const MemoView: React.FC = () => {
     >
       <div className="retro-view-banner">
         <div className="retro-view-banner-left">
-          <img src="./retro/robot.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
+          <img src="./winter/snowman.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
           <div>
-            <div className="retro-view-banner-title">BOOK &amp; QUILL · 모험 일지</div>
+            <div className="retro-view-banner-title">겨울 노트 · 메모</div>
             <div className="retro-view-banner-sub">날짜별 주요 업무와 아이디어를 기록하세요</div>
           </div>
         </div>
-        <img src="./retro/star-block.png" alt="" className="retro-sprite" style={{ width: '28px', height: '28px' }} />
+        <img src="./winter/app.png" alt="" className="retro-sprite" style={{ width: '28px', height: '28px' }} />
       </div>
 
       <div className="glass-card">

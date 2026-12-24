@@ -44,7 +44,7 @@ const LoginPromptStyle: React.FC = () => (
     .login-pill {
       display: flex; align-items: center; gap: 6px;
       height: 36px; padding: 0 14px; border-radius: 18px;
-      background: var(--primary); color: #fff;
+      background: var(--primary); color: var(--btn-primary-text);
       font-weight: 700; font-size: 0.875rem; white-space: nowrap; flex-shrink: 0;
     }
     .login-banner {
@@ -60,7 +60,7 @@ const LoginPromptStyle: React.FC = () => (
     .login-banner-btn {
       display: flex; align-items: center; gap: 6px; flex-shrink: 0;
       height: 40px; padding: 0 16px; border-radius: 12px;
-      background: var(--primary); color: #fff; font-weight: 700; font-size: 0.9rem;
+      background: var(--primary); color: var(--btn-primary-text); font-weight: 700; font-size: 0.9rem;
     }
     .login-sheet-backdrop {
       position: fixed; inset: 0; z-index: 2000;

@@ -37,13 +37,13 @@ const TodayMain: React.FC<{ onOpenFortune: () => void; onSetup: () => void }> = 
     <>
       <div className="retro-view-banner">
         <div className="retro-view-banner-left">
-          <img src="./retro/runner.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
+          <img src="./winter/deer.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
           <div>
             <div className="retro-view-banner-title">TODAY · 오늘</div>
             <div className="retro-view-banner-sub">{label} · 날씨와 운세를 확인하세요</div>
           </div>
         </div>
-        <img src="./retro/star-block.png" alt="" className="retro-sprite" style={{ width: '28px', height: '28px' }} />
+        <img src="./winter/app.png" alt="" className="retro-sprite" style={{ width: '28px', height: '28px' }} />
       </div>
       <WeatherCard />
       <FortunePreview onOpen={onOpenFortune} onSetup={onSetup} />

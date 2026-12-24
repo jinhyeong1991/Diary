@@ -59,7 +59,7 @@ const AuthPanel: React.FC<{ compact?: boolean }> = ({ compact }) => {
     return (
       <section className="auth-card">
         <div className="auth-row">
-          <img src="./retro/star-block.png" alt="" className="retro-sprite" style={{ width: '22px', height: '22px' }} />
+          <img src="./winter/app.png" alt="" className="retro-sprite" style={{ width: '22px', height: '22px' }} />
           <span className="auth-email">{displayId(session.user.email)}</span>
           <button className="auth-ghost" onClick={() => signOut()}><LogOut size={14} /> 로그아웃</button>
         </div>
@@ -74,7 +74,7 @@ const AuthPanel: React.FC<{ compact?: boolean }> = ({ compact }) => {
   return (
     <section className="auth-card">
       <h3>
-        <img src="./retro/star-block.png" alt="" className="retro-sprite" style={{ width: '22px', height: '22px' }} />
+        <img src="./winter/app.png" alt="" className="retro-sprite" style={{ width: '22px', height: '22px' }} />
         <Cloud size={18} color="var(--primary)" /> 로그인하고 PC·모바일 동기화
       </h3>
       <p className="auth-desc">로그인하면 일정·메모·연차가 모든 기기에 실시간으로 맞춰지고, 팀 일정을 볼 수 있습니다.</p>
@@ -119,7 +119,7 @@ const AuthStyle: React.FC = () => (
     .auth-form button {
       display: flex; align-items: center; gap: 6px; padding: 0 14px; white-space: nowrap;
       font-family: var(--font-pixel);
-      background: var(--accent-gold); color: #181818;
+      background: var(--accent-gold); color: #1B3558;
       border: 2px solid var(--card-border); box-shadow: var(--pixel-shadow-sm);
       border-radius: var(--radius-sm); font-weight: 700;
     }
@@ -138,7 +138,7 @@ const AuthStyle: React.FC = () => (
       color: var(--text-sub); font-weight: 700; font-size: 0.88rem;
     }
     .auth-tabs button.on {
-      background: var(--accent-gold); color: #181818;
+      background: var(--accent-gold); color: #1B3558;
       border: 2px solid var(--card-border); box-shadow: var(--pixel-shadow-sm);
     }
     .auth-row { display: flex; align-items: center; gap: 8px; }

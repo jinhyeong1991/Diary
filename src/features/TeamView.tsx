@@ -90,13 +90,13 @@ const TeamView: React.FC = () => {
       <div className="view-container team-view">
         <div className="retro-view-banner">
           <div className="retro-view-banner-left">
-            <img src="./retro/runner.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
+            <img src="./winter/deer.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
             <div>
-              <div className="retro-view-banner-title">MULTIPLAYER PARTY · 팀 보드</div>
-              <div className="retro-view-banner-sub">로컬 전용 플레이 모드</div>
+              <div className="retro-view-banner-title">함께하는 겨울 · 팀 보드</div>
+              <div className="retro-view-banner-sub">이 PC에서만 쓰는 모드</div>
             </div>
           </div>
-          <img src="./retro/ghost.png" alt="" className="retro-sprite" style={{ width: '30px', height: '30px' }} />
+          <img src="./winter/owl.png" alt="" className="retro-sprite" style={{ width: '30px', height: '30px' }} />
         </div>
         <section className="team-card">
           <h3>🎮 팀 일정</h3>
@@ -112,13 +112,13 @@ const TeamView: React.FC = () => {
       <div className="view-container team-view">
         <div className="retro-view-banner">
           <div className="retro-view-banner-left">
-            <img src="./retro/runner.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
+            <img src="./winter/deer.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
             <div>
-              <div className="retro-view-banner-title">MULTIPLAYER PARTY · 팀 보드</div>
-              <div className="retro-view-banner-sub">로그인하여 파티원들과 실시간 동기화하세요</div>
+              <div className="retro-view-banner-title">함께하는 겨울 · 팀 보드</div>
+              <div className="retro-view-banner-sub">로그인하면 팀원들과 실시간으로 동기화됩니다</div>
             </div>
           </div>
-          <img src="./retro/robot.png" alt="" className="retro-sprite" style={{ width: '34px', height: '34px' }} />
+          <img src="./winter/snowman.png" alt="" className="retro-sprite" style={{ width: '34px', height: '34px' }} />
         </div>
         <AuthPanel />
         <TeamStyle />
@@ -149,13 +149,13 @@ const TeamView: React.FC = () => {
     >
       <div className="retro-view-banner">
         <div className="retro-view-banner-left">
-          <img src="./retro/runner.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
+          <img src="./winter/deer.png" alt="" className="retro-sprite" style={{ width: '36px', height: '36px' }} />
           <div>
-            <div className="retro-view-banner-title">MULTIPLAYER PARTY · 팀 현황</div>
-            <div className="retro-view-banner-sub">파티원들의 오늘 퀘스트와 휴가를 실시간 확인하세요</div>
+            <div className="retro-view-banner-title">함께하는 겨울 · 팀 현황</div>
+            <div className="retro-view-banner-sub">팀원들의 오늘 일정과 휴가를 실시간으로 확인하세요</div>
           </div>
         </div>
-        <img src="./retro/robot.png" alt="" className="retro-sprite" style={{ width: '34px', height: '34px' }} />
+        <img src="./winter/snowman.png" alt="" className="retro-sprite" style={{ width: '34px', height: '34px' }} />
       </div>
 
       <section className="team-card team-date-bar">
@@ -278,7 +278,7 @@ const TeamStyle: React.FC = () => (
     .team-error { color: var(--danger); font-size: 0.9rem; }
     .team-date-bar { display: flex; align-items: center; justify-content: space-between; }
     .team-date-bar > button {
-      color: #181818; width: 42px; height: 42px; border-radius: var(--radius-sm);
+      color: #1B3558; width: 42px; height: 42px; border-radius: var(--radius-sm);
       border: 2px solid var(--card-border); box-shadow: var(--pixel-shadow-sm);
       background: var(--accent-gold); display: flex; align-items: center; justify-content: center;
     }
@@ -295,7 +295,7 @@ const TeamStyle: React.FC = () => (
     .team-member-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
     .team-dot { width: 10px; height: 10px; border-radius: 2px; background: var(--member-color, var(--primary)); }
     .team-me { font-family: var(--font-pixel); font-size: 0.72rem; color: var(--primary); font-weight: 700; }
-    .team-leave { font-family: var(--font-pixel); font-size: 0.72rem; color: #181818; background: var(--warning); border: 1px solid #181818; padding: 2px 8px; border-radius: 3px; font-weight: 700; }
+    .team-leave { font-family: var(--font-pixel); font-size: 0.72rem; color: #1B3558; background: var(--warning); border: 1px solid #1B3558; padding: 2px 8px; border-radius: 3px; font-weight: 700; }
     .team-leave.half { background: var(--accent-cyan); }
     .team-count { margin-left: auto; font-family: var(--font-pixel); font-size: 0.8rem; color: var(--text-sub); font-weight: 700; }
     .team-items { display: flex; flex-direction: column; gap: 8px; }
@@ -309,7 +309,7 @@ const TeamStyle: React.FC = () => (
     }
     .team-invite-form button {
       display: flex; align-items: center; gap: 4px; padding: 0 14px; min-height: 44px;
-      background: var(--accent-gold); color: #181818; border: 2px solid var(--card-border);
+      background: var(--accent-gold); color: #1B3558; border: 2px solid var(--card-border);
       box-shadow: var(--pixel-shadow-sm); border-radius: var(--radius-sm); font-weight: 700;
     }
     .team-allowlist { display: flex; flex-direction: column; gap: 6px; font-size: 0.9rem; }

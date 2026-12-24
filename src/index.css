@@ -1,81 +1,73 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
-
-@font-face {
-  font-family: 'DungGeunMo';
-  src: url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
+@import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
 
 :root {
-  /* Retro Overworld Day Palette (픽셀 게임 낮 팔레트) */
-  --primary: #E52521;          /* 레트로 레드 */
-  --primary-hover: #B81A17;
-  --secondary: #00A800;        /* 파이프 그린 */
-  --accent-gold: #FBD000;      /* Question Block Coin Gold */
-  --accent-sky: #5C94FC;       /* Classic 8-bit Overworld Sky Blue */
-  --accent-brick: #C84C0C;     /* Classic Brick Block Terracotta */
-  --accent-cyan: #24B8A8;      /* 다이아 시안 */
 
-  --bg-light: #CFE4FF;         /* Soft Overworld Sky Tint */
-  --bg-white: #FFFDF7;         /* Warm Retro Block Cream */
-  --text-main: #181818;        /* Crisp 8-bit Black */
-  --text-sub: #5A4E40;         /* Earthy Pixel Brown-Gray */
-  --border: #181818;           /* Bold Pixel Outline */
-  --border-soft: #D6C9B3;
+  --primary: #2F6FC2;
+  --primary-hover: #245AA3;
+  --secondary: #4A90D9;
+  --accent-gold: #BFE1FA;
+  --accent-sky: #4A90D9;
+  --accent-brick: #7FB6E8;
+  --accent-cyan: #A6E3EA;
 
-  --success: #00A800;          /* 1-UP Green */
-  --warning: #FF8A00;          /* Fire Flower Orange */
-  --danger: #E52521;           /* 용암 레드 */
+  --bg-light: #E3F1FC;
+  --bg-white: #FFFFFF;
+  --text-main: #1B3558;
+  --text-sub: #4D6685;
+  --border: #A9CBEA;
+  --border-soft: #CFE3F5;
 
-  /* Retro Block & HUD Surfaces */
-  --glass-bg: rgba(255, 253, 247, 0.95);
-  --glass-border: #181818;
-  --glass-shadow: 4px 4px 0px #181818;
-  --pixel-shadow: 4px 4px 0px #181818;
-  --pixel-shadow-sm: 2px 2px 0px #181818;
-  --pixel-highlight: inset 2px 2px 0px rgba(255, 255, 255, 0.85), inset -2px -2px 0px rgba(0, 0, 0, 0.08);
+  --success: #2A9D8F;
+  --warning: #7DB8F0;
+  --danger: #D9485F;
+
+
+  --glass-bg: rgba(255, 255, 255, 0.92);
+  --glass-border: #A9CBEA;
+  --glass-shadow: 0 6px 20px rgba(47, 103, 170, 0.14);
+  --pixel-shadow: 0 6px 20px rgba(47, 103, 170, 0.14);
+  --pixel-shadow-sm: 0 2px 6px rgba(47, 103, 170, 0.14);
+  --pixel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
 
   /* Spacing & Sizing */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
   --header-height: 62px;
   --nav-height: 72px;
 
   /* Fonts */
-  --font-pixel: 'DungGeunMo', 'Press Start 2P', 'Pretendard', monospace;
-  --font-body: 'DungGeunMo', 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-pixel: 'Jua', 'Pretendard', sans-serif;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
 }
 
 [data-theme='dark'] {
-  /* Retro Underground / Night World Palette */
-  --primary: #FBD000;          /* Glowing Coin Gold */
-  --primary-hover: #E0B800;
-  --secondary: #38E54D;        /* 형광 그린 */
-  --accent-gold: #FBD000;
-  --accent-sky: #1B2448;
-  --accent-brick: #008088;     /* Underground Blue-Teal Brick */
-  --accent-cyan: #4AEDD9;      /* Diamond Glow */
 
-  --bg-light: #0F1226;         /* Deep Arcade Night */
-  --bg-white: #1B203E;         /* Underground Brick Navy */
-  --text-main: #F8F9FA;        /* Crisp Arcade White */
-  --text-sub: #A5B4D4;         /* Muted Starlight Blue */
-  --border: #050711;           /* Deep Pixel Outline */
-  --border-soft: #323B6B;
+  --primary: #9BD0FF;
+  --primary-hover: #7DBDF5;
+  --secondary: #6FB4F2;
+  --accent-gold: #9CCBF3;
+  --accent-sky: #16294D;
+  --accent-brick: #4C82BC;
+  --accent-cyan: #9FE4EC;
 
-  --success: #38E54D;
-  --warning: #FFB020;
-  --danger: #FF5252;
+  --bg-light: #0C1730;
+  --bg-white: #15264A;
+  --text-main: #F8F9FA;
+  --text-sub: #AFC6E6;
+  --border: #35558A;
+  --border-soft: #2A4574;
 
-  --glass-bg: rgba(27, 32, 62, 0.96);
-  --glass-border: #4AEDD9;
-  --glass-shadow: 4px 4px 0px #050711;
-  --pixel-shadow: 4px 4px 0px #050711;
-  --pixel-shadow-sm: 2px 2px 0px #050711;
-  --pixel-highlight: inset 2px 2px 0px rgba(255, 255, 255, 0.12), inset -2px -2px 0px rgba(0, 0, 0, 0.45);
+  --success: #63D6C4;
+  --warning: #7DB8F0;
+  --danger: #FF7C8E;
+
+  --glass-bg: rgba(21, 38, 74, 0.94);
+  --glass-border: #35558A;
+  --glass-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+  --pixel-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+  --pixel-shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+  --pixel-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 * {
@@ -121,8 +113,7 @@ a {
 }
 
 img.retro-sprite {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  object-fit: contain;
   user-select: none;
   -webkit-user-drag: none;
 }

@@ -55,13 +55,13 @@ const SettingsView: React.FC = () => {
     >
       <div className="retro-view-banner">
         <div className="retro-view-banner-left">
-          <img src="./retro/ghost.png" alt="" className="retro-sprite" style={{ width: '34px', height: '34px' }} />
+          <img src="./winter/owl.png" alt="" className="retro-sprite" style={{ width: '34px', height: '34px' }} />
           <div>
-            <div className="retro-view-banner-title">OPTIONS &amp; SAVE DATA · 설정</div>
-            <div className="retro-view-banner-sub">플레이어 정보 및 세이브 데이터를 관리하세요</div>
+            <div className="retro-view-banner-title">설정</div>
+            <div className="retro-view-banner-sub">내 정보와 백업 데이터를 관리하세요</div>
           </div>
         </div>
-        <img src="./retro/star-block.png" alt="" className="retro-sprite" style={{ width: '28px', height: '28px' }} />
+        <img src="./winter/app.png" alt="" className="retro-sprite" style={{ width: '28px', height: '28px' }} />
       </div>
 
       <div><AuthPanel /></div>
@@ -161,7 +161,7 @@ const SettingsView: React.FC = () => {
         .calc-btn {
           font-family: var(--font-pixel);
           background: var(--accent-gold);
-          color: #181818;
+          color: #1B3558;
           border: 2px solid var(--card-border);
           box-shadow: var(--pixel-shadow-sm);
           padding: 12px;

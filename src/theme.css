@@ -11,16 +11,16 @@
   --fs-lg: 1.125rem;    /* 18px 섹션 제목 */
   --fs-xl: 1.375rem;    /* 22px 큰 숫자 */
 
-  --card-bg: #FFFDF7;
-  --card-border: #181818;
-  --card-shadow: 4px 4px 0px #181818;
-  --surface-2: #F4EFE0;
-  --surface-3: #E8DEC5;
-  --primary-soft: rgba(229, 37, 33, 0.14);
-  --gold-soft: rgba(251, 208, 0, 0.25);
-  --emerald-soft: rgba(0, 168, 0, 0.14);
-  --cyan-soft: rgba(36, 184, 168, 0.16);
-  --radius-card: 6px;
+  --card-bg: #FFFFFF;
+  --card-border: #A9CBEA;
+  --card-shadow: 0 6px 20px rgba(47, 103, 170, 0.14);
+  --surface-2: #EFF7FE;
+  --surface-3: #DCEBF9;
+  --primary-soft: rgba(47, 111, 194, 0.13);
+  --gold-soft: rgba(140, 200, 245, 0.32);
+  --emerald-soft: rgba(42, 157, 143, 0.14);
+  --cyan-soft: rgba(120, 214, 224, 0.28);
+  --radius-card: 18px;
   --gap: 14px;
 
   /* 버튼 텍스트 대비 색상 */
@@ -28,16 +28,16 @@
 }
 
 [data-theme='dark'] {
-  --card-bg: #1B203E;
-  --card-border: #4AEDD9;
-  --card-shadow: 4px 4px 0px #050711;
-  --surface-2: #252C52;
-  --surface-3: #303968;
-  --primary-soft: rgba(251, 208, 0, 0.18);
-  --gold-soft: rgba(251, 208, 0, 0.22);
-  --emerald-soft: rgba(56, 229, 77, 0.18);
-  --cyan-soft: rgba(74, 237, 217, 0.18);
-  --btn-primary-text: #181818;
+  --card-bg: #15264A;
+  --card-border: #35558A;
+  --card-shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
+  --surface-2: #1D3360;
+  --surface-3: #284377;
+  --primary-soft: rgba(155, 208, 255, 0.18);
+  --gold-soft: rgba(125, 184, 240, 0.24);
+  --emerald-soft: rgba(99, 214, 196, 0.18);
+  --cyan-soft: rgba(159, 228, 236, 0.2);
+  --btn-primary-text: #0C1730;
 }
 
 body {
@@ -126,7 +126,7 @@ body {
   justify-content: center;
   color: var(--text-main);
   background: var(--accent-gold);
-  color: #181818;
+  color: #1B3558;
   flex-shrink: 0;
   font-weight: 800;
 }
@@ -172,7 +172,7 @@ body {
   margin-left: 2px;
 }
 [data-theme='dark'] .app-container .day-nav-today {
-  color: #181818;
+  color: #1B3558;
 }
 .app-container .day-nav-today.hidden {
   visibility: hidden;
@@ -195,7 +195,7 @@ body {
   border-radius: var(--radius-sm);
   border: 2px solid var(--card-border);
   background: var(--accent-gold);
-  color: #181818;
+  color: #1B3558;
   box-shadow: var(--pixel-shadow-sm);
   white-space: nowrap;
 }
@@ -259,8 +259,8 @@ body {
   position: relative;
   z-index: 2;
   background: #C84C0C;
-  border: 3px solid #181818;
-  box-shadow: inset 2px 2px 0px #FCA044, inset -2px -2px 0px #7C2800, 3px 3px 0px #181818;
+  border: 3px solid #1B3558;
+  box-shadow: inset 2px 2px 0px #FCA044, inset -2px -2px 0px #7C2800, 3px 3px 0px #1B3558;
   border-radius: 4px;
   padding: 10px 14px;
   color: #FFFDF7;
@@ -276,13 +276,13 @@ body {
   font-size: var(--fs-lg);
   font-weight: 800;
   color: #FFFDF7;
-  text-shadow: 2px 2px 0px #181818;
+  text-shadow: 2px 2px 0px #1B3558;
   margin-bottom: 4px;
 }
 .app-container .welcome-card p {
   font-size: var(--fs-sm);
   color: #FFE6A3;
-  text-shadow: 1px 1px 0px #181818;
+  text-shadow: 1px 1px 0px #1B3558;
 }
 
 /* 움직이는 캐릭터 스테이지 트랙 */
@@ -416,7 +416,7 @@ body {
   border: 2px solid var(--card-border);
   box-shadow: var(--pixel-shadow-sm);
   background: var(--accent-gold);
-  color: #181818;
+  color: #1B3558;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -509,8 +509,8 @@ body {
     90deg,
     var(--secondary) 0px,
     var(--secondary) 10px,
-    #181818 10px,
-    #181818 12px
+    #1B3558 10px,
+    #1B3558 12px
   );
   border-radius: 0;
   transition: width 0.4s ease;
@@ -548,7 +548,7 @@ body {
   border-radius: var(--radius-sm);
   border: 2px solid var(--card-border);
   background: var(--accent-gold);
-  color: #181818;
+  color: #1B3558;
   box-shadow: var(--pixel-shadow-sm);
 }
 .app-container .timeline-list { gap: 10px; }
@@ -709,4 +709,128 @@ body {
   .app-container .day-nav-label { font-size: 0.875rem; }
   .app-container .stat-item .value { font-size: 0.95rem; }
   .app-container .welcome-card h2 { font-size: 1rem; }
+}
+
+/* ───────── 겨울 스킨 (화이트·블루, 눈 내리는 사슴 숲) ───────── */
+body {
+  background-image: url(/winter/snow.gif), linear-gradient(180deg, #CFE6FA 0%, #E8F4FD 45%, #F7FBFF 100%);
+  background-size: 600px 480px, 100% 100%;
+  background-attachment: fixed;
+}
+[data-theme='dark'] body {
+  background-image: url(/winter/snow.gif), linear-gradient(180deg, #0B1631 0%, #13264C 60%, #1B3560 100%);
+}
+[data-time='dawn'] body {
+  background-image: url(/winter/snow.gif), linear-gradient(180deg, #C3CBEE 0%, #E4E3F6 45%, #FCEFEC 100%);
+}
+[data-time='dusk'] body {
+  background-image: url(/winter/snow.gif), linear-gradient(180deg, #D5C6EA 0%, #F2D9E4 45%, #FDEBDD 100%);
+}
+.app-container .glass-card,
+.app-container .team-card,
+.app-container .auth-card,
+.app-container .retro-view-banner,
+.app-container .backup-bar,
+.app-container .welcome-card { border-width: 1.5px; }
+.app-container .glass-card::after { display: none; }
+.app-container .stat-card { background: linear-gradient(180deg, var(--card-bg) 0%, var(--surface-2) 100%); }
+
+.app-container .welcome-card {
+  min-height: 300px;
+  padding: 22px;
+  isolation: isolate;
+}
+.app-container .scene-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center 78%;
+}
+.app-container .theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: auto;
+  padding: 0 11px;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+.app-container .snow-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url(/winter/snow.gif) 0 0 / 600px 480px;
+  pointer-events: none;
+}
+.app-container .retro-signboard,
+[data-theme='dark'] .app-container .retro-signboard {
+  width: fit-content;
+  max-width: 100%;
+  padding: 14px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(27, 53, 88, 0.16);
+  background: rgba(255, 255, 255, 0.82);
+}
+[data-theme='dark'] .app-container .retro-signboard {
+  background: rgba(12, 23, 48, 0.72);
+  border-color: rgba(155, 208, 255, 0.35);
+}
+.app-container .welcome-card h2 { color: var(--text-main); text-shadow: none; font-weight: 400; font-size: var(--fs-xl); }
+.app-container .welcome-card p { color: var(--text-sub); text-shadow: none; }
+.app-container .retro-stage-track { height: 58px; bottom: 6px; }
+.app-container .sprite-runner,
+.app-container .sprite-robot { width: 50px; height: 50px; }
+.app-container .sprite-slime { width: 42px; height: 42px; }
+.app-container .sprite-ghost { width: 44px; height: 44px; }
+.app-container .sprite-block { width: 34px; height: 34px; }
+.app-container .vacation-value { text-shadow: none; }
+.app-container .sched-bar > div,
+.app-container .big-progress { background: linear-gradient(90deg, #A9D8F8, #4A90D9); }
+/* Jua 는 굵기가 하나뿐이라 가짜 굵게를 막음 */
+.app-container [style*='--font-pixel'],
+.app-container h2, .app-container h3,
+.app-container .retro-view-banner-title,
+.app-container .vacation-value,
+.app-container .pill,
+.app-container button { font-synthesis: none; }
+
+body { font-synthesis: none; }
+/* 달력 이름: 글자는 진하게, 팀원 색은 점으로 표시 */
+.app-container .cal-cell { min-height: 62px; }
+.app-container .cal-member-name { color: var(--text-main); font-size: 0.78rem; }
+.app-container .cal-member-name::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--m-color);
+}
+@media (max-width: 480px) {
+  .app-container .cal-member-name { font-size: 0.68rem; padding: 0; }
+  .app-container .cal-member-name::before { width: 5px; height: 5px; margin-right: 2px; }
+}
+
+/* 토끼는 왼쪽으로 뛰므로 좌우 반전 */
+@keyframes patrolLeft {
+  0%   { left: calc(100% + 46px); transform: scaleX(-1) translateY(0); }
+  20%  { transform: scaleX(-1) translateY(-9px); }
+  40%  { transform: scaleX(-1) translateY(0); }
+  60%  { transform: scaleX(-1) translateY(-9px); }
+  80%  { transform: scaleX(-1) translateY(0); }
+  100% { left: -46px; transform: scaleX(-1) translateY(0); }
+}
+@media (max-width: 768px) {
+  .app-container .welcome-card { min-height: 230px; padding: 14px; }
+  .app-container .scene-layer { background-position: 82% bottom; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-container .snow-layer { display: none; }
+  body { background-image: linear-gradient(180deg, #CFE6FA 0%, #F7FBFF 100%); }
+  [data-theme='dark'] body { background-image: linear-gradient(180deg, #0B1631 0%, #1B3560 100%); }
+  .app-container .retro-stage-track img { animation: none; }
 }
