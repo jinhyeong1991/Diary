@@ -6,7 +6,7 @@ import { localDateStr } from './dateUtils'
 export interface ShortItem { kind?: 'blog' | 'goods'; code: string; title: string; url: string; at?: number }
 export interface ShortInfo {
   title?: string; description?: string; hashtags?: string; blog?: string; page?: string; voice?: string; cover?: string; name?: string
-  scenes?: { note: string; lines: { who: string; text: string }[] }[]
+  scenes?: { note: string; check?: string; lines: { who: string; text: string }[] }[]
   detail?: {
     kind?: string; name?: string; model?: string; size?: string; price?: string; promo?: string; summary?: string; care?: string
     features?: { name: string; detail: string }[]; functions?: string[]; for_whom?: string[]; benefits?: string[]; how_to_use?: string[]

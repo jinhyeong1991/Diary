@@ -23,8 +23,10 @@ const ShortDetail: React.FC<{ file: ShortFile }> = ({ file }) => {
   const i = file.info ?? {}
   const scenes = sceneLines(i)
   const facts = factLines(i)
+  const checks = (i.scenes ?? []).map((s, n) => ({ n: n + 1, why: s.check })).filter(c => c.why)
   return (
     <div className="sh-detail">
+      {!!checks.length && <div className="sh-check"><h4>올리기 전에 볼 장면</h4><ul>{checks.map(c => <li key={c.n}><b>{c.n}번</b> {c.why}</li>)}</ul></div>}
       <CopyButton main label="Grok에게 줄 글 전체 복사" text={uploadBrief(file)} />
       {!!i.title && <div><h4>제목 <CopyButton label="복사" text={i.title} /></h4><p>{i.title}</p></div>}
       {!!i.description && <div><h4>설명글 <CopyButton label="복사" text={i.description} /></h4><p>{i.description}</p></div>}
@@ -182,7 +184,7 @@ const ShortsView: React.FC = () => {
                   <>
                     <ul>{picked.map(p => <li key={p.url}><span>{p.title}</span><button onClick={() => setPicked(picked.filter(x => x.url !== p.url))} aria-label={`${p.title} 빼기`}>빼기</button></li>)}</ul>
                     <button className="sh-main" disabled={busy || !st.server.on || st.server.old} onClick={() => call('make', { items: picked, month }, '제작을 시작했어요. 다른 일을 하셔도 돼요.')}>쇼츠 {picked.length}개 만들기</button>
-                    <small>{won(picked.length)} + 대본·성우 사용량</small>
+                    <small>{won(picked.length)} + 대본·성우 사용량 (어색한 장면을 다시 그리면 그림값이 더 들어요)</small>
                   </>
                 ) : (
                   <>

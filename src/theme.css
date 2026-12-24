@@ -1127,3 +1127,5 @@ body { font-synthesis: none; }
 .sh-link button { min-height: 44px; padding: 0 22px; border-radius: 99px; background: var(--primary); color: var(--btn-primary-text); font-weight: 700; }
 .sh-link button:disabled { opacity: 0.4; }
 .sh-link-msg { color: var(--primary); font-size: 0.88rem; font-weight: 600; }
+
+.app-container .sh-check h4 { color: var(--danger); }
