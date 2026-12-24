@@ -9,6 +9,7 @@ const dayLabel = (d: string) => {
   const date = new Date(`${d}T00:00:00`)
   return `${date.getMonth() + 1}월 ${date.getDate()}일 (${'일월화수목금토'[date.getDay()]})`
 }
+import { ReadNateLink } from '../components/HomeExtras'
 
 export type WorkTab = 'work' | 'nate' | 'dev'
 
@@ -73,7 +74,9 @@ const WorkLogView: React.FC<{ tab: WorkTab }> = ({ tab }) => {
             <div className="retro-view-banner-sub">{today}</div>
           </div>
         </div>
-        <button className="wl-chip" onClick={() => setPreview(true)}><Eye size={15} /> 팝업 미리보기</button>
+        {tab === 'nate'
+          ? <ReadNateLink />
+          : <button className="wl-chip" onClick={() => setPreview(true)}><Eye size={15} /> 팝업 미리보기</button>}
       </div>
 
       {notify === 'default' && (

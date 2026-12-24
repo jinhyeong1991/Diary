@@ -179,15 +179,21 @@ export const RestCard: React.FC<{ today: string }> = ({ today }) => {
 }
 
 /* ───────── 네이트온 요점 ───────── */
+// 시간표 없이 직접 실행하는 예약 작업 '네이트온 지금 읽기'가 있는 곳
+export const ReadNateLink: React.FC = () => (
+  <a className="hx-read" href="https://claude.ai/scheduled-task" target="_blank" rel="noopener noreferrer" title="열린 화면에서 '네이트온 지금 읽기'를 고르고 실행을 눌러요">
+    네이트온 지금 읽기 <ExternalLink size={14} />
+  </a>
+)
+
 export const NateCard: React.FC<{ date: string; onMore: () => void }> = ({ date, onMore }) => {
   const digests = useWorkLogStore(s => s.digests)
   const day = digests.some(d => d.date === date) ? date : digests.map(d => d.date).filter(d => d <= date).sort().at(-1)
   const list = digests.filter(d => d.date === day)
-  if (!day || !list.length) return null
   return (
     <section className="glass-card hx-card hx-nate">
       <header className="hx-head">
-        <h3>네이트온 요점 <small>{short(day)}</small></h3>
+        <h3>네이트온 요점 {day && <small>{short(day)}</small>}</h3>
         <button onClick={onMore}>전체 보기</button>
       </header>
       {list.map(d => (
@@ -196,6 +202,8 @@ export const NateCard: React.FC<{ date: string; onMore: () => void }> = ({ date,
           {d.points.map((p, i) => <p key={i}>{p}</p>)}
         </div>
       ))}
+      {!list.length && <p className="hx-none">아직 정리된 대화가 없어요.</p>}
+      <ReadNateLink />
     </section>
   )
 }

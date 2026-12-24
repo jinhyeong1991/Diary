@@ -1017,3 +1017,10 @@ body { font-synthesis: none; }
 .hx-ticker a:focus-visible, .hx-list a:focus-visible, .hx-tabs button:focus-visible, .hx-word:focus-visible, .hx-head :focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 2px; border-radius: 8px; }
 @media (max-width: 768px) { .hx-ticker { padding: 0 12px; gap: 8px; } .hx-ticker small { display: none; } .app-container .hx-loa, .app-container .hx-rest, .hx-word { order: 2; } }
 @media (prefers-reduced-motion: reduce) { .hx-ticker a, .hx-word span { animation: none; } }
+
+.hx-read {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; padding: 0 18px; border-radius: 99px;
+  background: var(--primary); color: var(--btn-primary-text); font-weight: 700; font-size: 0.92rem; transition: transform 0.15s, filter 0.15s;
+}
+.hx-read:hover { transform: translateY(-1px); filter: brightness(1.07); }
+.hx-read:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 2px; }
