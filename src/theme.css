@@ -1098,3 +1098,8 @@ body { font-synthesis: none; }
 .sh-main:focus-visible, .sh-list button:focus-visible, .sh-files button:focus-visible, .sh-switch:focus-visible, .sh-months button:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 2px; }
 @media (max-width: 900px) { .sh-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .sh-run li.on i { animation: none; } }
+
+.hx-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hx-quick .hx-read { min-height: 50px; font-size: 1rem; }
+.hx-read.alt { background: var(--card-bg); color: var(--primary); border: 1.5px solid var(--card-border); box-shadow: var(--pixel-shadow-sm); }
+@media (max-width: 768px) { .hx-quick { gap: 8px; } .hx-quick .hx-read { padding: 0 8px; font-size: 0.86rem; } }

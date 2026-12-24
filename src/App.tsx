@@ -41,7 +41,8 @@ import { LoginButton, LoginBanner, LoginSheet } from './components/LoginPrompt'
 import WorkLogView from './features/WorkLogView'
 import ShortsView from './features/ShortsView'
 import { useShortsAuto } from './utils/shorts'
-import { useFeed, NewsTicker, NewsCard, LoaCard, RestCard, NateCard, DeerWord } from './components/HomeExtras'
+import { useFreshApp } from './utils/freshApp'
+import { useFeed, NewsTicker, NewsCard, LoaCard, RestCard, NateCard, QuickBar, DeerWord } from './components/HomeExtras'
 import { useMyLeave } from './utils/myLeave'
 import WorkLogPrompt from './components/WorkLogPrompt'
 import { getHolidayName, isKoreanHoliday } from './utils/koreanHolidays'
@@ -75,6 +76,7 @@ const App: React.FC = () => {
   const [loading, setLoading] = useState(true)
   const [activeView, setActiveView] = useState<ViewType>('home')
   useShortsAuto()
+  useFreshApp()
   const [time, setTime] = useState(new Date())
   const { name } = useUserStore()
   const { mode: skinMode, slot, tick, nextMode } = useSkinStore()
@@ -183,7 +185,7 @@ const App: React.FC = () => {
           <main className="main-content">
             {signedOut && <LoginBanner onLogin={() => setLoginOpen(true)} />}
             <AnimatePresence mode="wait">
-              {activeView === 'home' && <HomeView key="home" onNate={() => setActiveView('nate')} />}
+              {activeView === 'home' && <HomeView key="home" onNate={() => setActiveView('nate')} onShorts={() => setActiveView('shorts')} />}
               {activeView === 'today' && <TodayView key="today" />}
               {activeView === 'vacation' && <VacationView key="vacation" />}
               {activeView === 'scheduler' && <SchedulerView key="scheduler" />}
@@ -483,7 +485,7 @@ const WorkCountdown: React.FC = () => {
 }
 
 // Sub-components for views
-const HomeView: React.FC<{ onNate: () => void }> = ({ onNate }) => {
+const HomeView: React.FC<{ onNate: () => void; onShorts: () => void }> = ({ onNate, onShorts }) => {
   const slot = useSkinStore(s => s.slot)
   const feed = useFeed()
   const { remaining: vacationRemaining, used: vacationUsed, total: vacationTotal, progress: vacationProgress } = useMyLeave()
@@ -603,6 +605,7 @@ const HomeView: React.FC<{ onNate: () => void }> = ({ onNate }) => {
         </div>
       </section>
 
+      <QuickBar onShorts={onShorts} />
       <NewsTicker feed={feed} />
 
       <div className="home-main-grid">

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ChevronUp, ExternalLink, MessageCircle, RefreshCw } from 'lucide-react'
+import { ChevronUp, Clapperboard, ExternalLink, MessageCircle, RefreshCw } from 'lucide-react'
 import { KOREAN_HOLIDAYS } from '../utils/koreanHolidays'
 import { localDateStr } from '../utils/dateUtils'
 import { useMyLeave } from '../utils/myLeave'
@@ -197,6 +197,14 @@ export const RestCard: React.FC<{ today: string }> = ({ today }) => {
   )
 }
 
+/* ───────── 메인 바로가기 ───────── */
+export const QuickBar: React.FC<{ onShorts: () => void }> = ({ onShorts }) => (
+  <div className="hx-quick">
+    <ReadNateLink />
+    <button className="hx-read alt" onClick={onShorts}>네이버 쇼츠 만들기 <Clapperboard size={15} /></button>
+  </div>
+)
+
 /* ───────── 네이트온 요점 ───────── */
 // 시간표 없이 직접 실행하는 예약 작업 '네이트온 지금 읽기'가 있는 곳
 export const ReadNateLink: React.FC = () => (
@@ -222,7 +230,6 @@ export const NateCard: React.FC<{ date: string; onMore: () => void }> = ({ date,
         </div>
       ))}
       {!list.length && <p className="hx-none">아직 정리된 대화가 없어요.</p>}
-      <ReadNateLink />
     </section>
   )
 }
