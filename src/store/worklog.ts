@@ -161,6 +161,47 @@ export function addAutoTasks(date: string, items: AutoTask[]): { added: string[]
   return { added, skipped }
 }
 
+/* ───────── 네이트온 연차 공지 → 연차 달력 ───────── */
+
+export interface LeaveItem { date: string; name: string; type: '연차' | '반차' }
+export interface LeaveResult { added: string[]; same: string[]; conflict: string[]; unknown: string[] }
+
+// '효정' → '신효정'처럼 성을 빼고 적은 이름도 찾음. 두 명 이상 걸리면 넣지 않음
+function findMember(name: string) {
+  const members = useUserStore.getState().teamMembers
+  const n = name.replace(/\s|님$/g, '')
+  if (n.length < 2) return undefined
+  const exact = members.filter(m => m.name.replace(/\s/g, '') === n)
+  const near = exact.length ? exact : members.filter(m => m.name.length >= 2 && (m.name.endsWith(n) || n.endsWith(m.name)))
+  return near.length === 1 ? near[0] : undefined
+}
+
+// 비어 있는 날에만 넣고, 이미 다르게 적힌 연차는 바꾸지 않고 알려줌
+export function addLeaves(items: LeaveItem[]): LeaveResult {
+  const out: LeaveResult = { added: [], same: [], conflict: [], unknown: [] }
+  for (const { date, name, type } of items) {
+    const label = `${date} ${name} ${type}`
+    const member = findMember(String(name ?? ''))
+    if (!member || !isDate(String(date)) || (type !== '연차' && type !== '반차')) { out.unknown.push(label); continue }
+    const { teamVacations, teamHalfDayVacations, setTeamVacationType } = useUserStore.getState()
+    const now = (teamVacations[date] || []).includes(member.id) ? '연차' : (teamHalfDayVacations[date] || []).includes(member.id) ? '반차' : null
+    if (now === type) out.same.push(label)
+    else if (now) out.conflict.push(`${label} (앱에는 ${now})`)
+    else { setTeamVacationType(date, member.id, type === '연차' ? 'full' : 'half'); out.added.push(`${date} ${member.name} ${type}`) }
+  }
+  return out
+}
+
+// month: 'YYYY-MM'
+export function listLeaves(month: string): LeaveItem[] {
+  const { teamMembers, teamVacations, teamHalfDayVacations } = useUserStore.getState()
+  const nameOf = (id: string) => teamMembers.find(m => m.id === id)?.name
+  const rows = (rec: Record<string, string[]>, type: LeaveItem['type']) => Object.entries(rec)
+    .filter(([d]) => d.startsWith(month))
+    .flatMap(([date, ids]) => ids.map(nameOf).filter((n): n is string => !!n).map(name => ({ date, name, type })))
+  return [...rows(teamVacations, '연차'), ...rows(teamHalfDayVacations, '반차')].sort((a, b) => a.date.localeCompare(b.date))
+}
+
 // 이미 살펴본 메일 번호. 사용자가 지운 할 일이 다음 확인 때 다시 들어오지 않게 함 (최근 1000개)
 const SEEN_KEY = 'pulse-mail-seen'
 function readSeen(): string[] {
@@ -180,6 +221,8 @@ declare global {
       add: (items: Array<Partial<WorkEntry>>) => { added: number; skipped: number }
       list: (date?: string) => WorkEntry[]
       addTasks: (date: string, items: AutoTask[]) => { added: string[]; skipped: string[] }
+      addLeaves: (items: LeaveItem[]) => LeaveResult
+      leaves: (month: string) => LeaveItem[]
       unseen: (ids: string[]) => string[]
       markSeen: (ids: string[]) => number
       tasks: (date: string) => Array<{ time: number; task: string; completed: boolean }>
@@ -191,6 +234,8 @@ window.pulseWorklog = {
   add: (items) => useWorkLogStore.getState().addEntries(items),
   list: (date) => useWorkLogStore.getState().entries.filter(e => !date || e.date === date),
   addTasks: addAutoTasks,
+  addLeaves,
+  leaves: listLeaves,
   unseen: (ids) => { const seen = new Set(readSeen()); return ids.filter(id => !seen.has(id)) },
   markSeen,
   tasks: (date) => (useScheduleStore.getState().schedules[date] || []).map(({ time, task, completed }) => ({ time, task, completed })),
