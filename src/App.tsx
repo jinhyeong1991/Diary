@@ -43,7 +43,7 @@ import ShortsView from './features/ShortsView'
 import { useShortsAuto } from './utils/shorts'
 import { PhoneInbox } from './components/PhoneShare'
 import { useFreshApp } from './utils/freshApp'
-import { useFeed, NewsTicker, NewsCard, LoaCard, RestCard, NateCard, QuickBar, OtherBrowserNote, DeerWord } from './components/HomeExtras'
+import { useFeed, NewsTicker, NewsCard, LoaCard, RestCard, NateCard, PhoneCards, QuickBar, OtherBrowserNote, DeerWord } from './components/HomeExtras'
 import { useMyLeave } from './utils/myLeave'
 import WorkLogPrompt from './components/WorkLogPrompt'
 import { getHolidayName, isKoreanHoliday } from './utils/koreanHolidays'
@@ -186,7 +186,7 @@ const App: React.FC = () => {
           <main className="main-content">
             {signedOut && <LoginBanner onLogin={() => setLoginOpen(true)} />}
             <AnimatePresence mode="wait">
-              {activeView === 'home' && <HomeView key="home" onNate={() => setActiveView('nate')} onShorts={() => setActiveView('shorts')} />}
+              {activeView === 'home' && <HomeView key="home" onNate={() => setActiveView('nate')} onDev={() => setActiveView('dev')} onShorts={() => setActiveView('shorts')} />}
               {activeView === 'today' && <TodayView key="today" />}
               {activeView === 'vacation' && <VacationView key="vacation" />}
               {activeView === 'scheduler' && <SchedulerView key="scheduler" />}
@@ -511,7 +511,7 @@ const TaskText: React.FC<{ value: string; onChange: (v: string) => void }> = ({ 
   )
 }
 
-const HomeView: React.FC<{ onNate: () => void; onShorts: () => void }> = ({ onNate, onShorts }) => {
+const HomeView: React.FC<{ onNate: () => void; onDev: () => void; onShorts: () => void }> = ({ onNate, onDev, onShorts }) => {
   const slot = useSkinStore(s => s.slot)
   const feed = useFeed()
   const { remaining: vacationRemaining, used: vacationUsed, total: vacationTotal, progress: vacationProgress } = useMyLeave()
@@ -712,6 +712,7 @@ const HomeView: React.FC<{ onNate: () => void; onShorts: () => void }> = ({ onNa
           </section>
 
           <NateCard date={selectedDate} onMore={onNate} />
+          <PhoneCards onDev={onDev} />
           <NewsCard feed={feed} />
 
           <section className="glass-card today-schedule-card">

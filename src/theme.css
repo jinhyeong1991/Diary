@@ -1164,3 +1164,10 @@ body { font-synthesis: none; }
 .ph-card .ph-copy { display: block; width: auto; min-height: 44px; margin: 8px auto 0; padding: 0 26px; background: #EAF3FC; color: #2F6FC4; }
 .app-container textarea.task-edit-input { display: block; width: 100%; min-width: 0; padding: 0; border: 0; resize: none; overflow: hidden; line-height: 1.45; font-family: inherit; }
 .home-task-item .task-content { min-width: 0; }
+.ph-tabs { display: flex; justify-content: center; gap: 8px; margin: 4px 0; }
+.ph-tabs button { min-height: 44px; padding: 0 18px; border-radius: 99px; background: #EAF3FC; color: #2F6FC4; font-weight: 700; font-size: 0.93rem; }
+.ph-tabs button[aria-pressed="true"] { background: #2F6FC4; color: #fff; }
+.ph-tabs button:focus-visible { outline: 3px solid #8CC4F5; outline-offset: 2px; }
+.ph-card .ph-qr { width: min(100%, calc(98vh - 250px)); }
+.hx-shorts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.hx-shorts a, .hx-shorts button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 99px; background: var(--primary-soft); color: var(--primary); font-weight: 700; }

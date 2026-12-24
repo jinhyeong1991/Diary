@@ -1,3 +1,4 @@
+import { SHORTS_KEY, type PhoneShort } from '../utils/phoneLink'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronUp, Clapperboard, ExternalLink, MessageCircle, RefreshCw, Smartphone } from 'lucide-react'
@@ -259,6 +260,51 @@ export const NateCard: React.FC<{ date: string; onMore: () => void }> = ({ date,
       ))}
       {!list.length && <p className="hx-none">{isPhone ? "PC 앱의 '휴대폰으로 보기'에서 QR을 찍으면 오늘의 대화가 여기에 들어와요." : '아직 정리된 대화가 없어요.'}</p>}
     </section>
+  )
+}
+
+/* ───────── 휴대폰 전용: PC에서 받은 개발자 대화와 네이버 쇼츠 ───────── */
+const readShorts = (): PhoneShort[] => { try { const v = JSON.parse(localStorage.getItem(SHORTS_KEY) || '[]'); return Array.isArray(v) ? v : [] } catch { return [] } }
+export const PhoneCards: React.FC<{ onDev: () => void }> = ({ onDev }) => {
+  const entries = useWorkLogStore(s => s.entries)
+  const [shorts, setShorts] = useState(readShorts)
+  const [copied, setCopied] = useState(-1)
+  useEffect(() => {
+    const on = () => setShorts(readShorts())
+    window.addEventListener(SHORTS_KEY, on)
+    return () => window.removeEventListener(SHORTS_KEY, on)
+  }, [])
+  if (!isPhone) return null
+  const dev = entries.filter(e => e.source === '카카오톡').sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time)).slice(0, 5)
+  const copy = (s: PhoneShort, i: number) => navigator.clipboard?.writeText([s[0], s[3], s[2], s[1]].filter(Boolean).join('\n')).then(() => setCopied(i), () => { /* 복사 막힘 */ })
+  return (
+    <>
+      <section className="glass-card hx-card hx-nate">
+        <header className="hx-head"><h3>개발자 대화</h3><button onClick={onDev}>전체 보기</button></header>
+        {dev.map(e => (
+          <div key={e.id} className="hx-room">
+            <b>{e.title}<small>{short(e.date)} · {e.status}</small></b>
+            {e.detail && <p>{e.detail}</p>}
+          </div>
+        ))}
+        {!dev.length && <p className="hx-none">PC의 '휴대폰으로 보기'에서 2번 QR을 찍으면 들어와요.</p>}
+      </section>
+      <section className="glass-card hx-card hx-nate">
+        <header className="hx-head"><h3>네이버 쇼츠</h3></header>
+        {shorts.map((s, i) => (
+          <div key={i} className="hx-room">
+            <b>{s[0]}</b>
+            {s[3] && <p>{s[3]}</p>}
+            {s[2] && <p>{s[2]}</p>}
+            <div className="hx-shorts">
+              {s[1] && <a href={s[1]} target="_blank" rel="noopener noreferrer">제품·글 보기 <ExternalLink size={14} /></a>}
+              <button onClick={() => copy(s, i)}>{copied === i ? '복사했어요' : '글 복사'}</button>
+            </div>
+          </div>
+        ))}
+        {!shorts.length && <p className="hx-none">PC의 '휴대폰으로 보기'에서 2번 QR을 찍으면 완성한 쇼츠가 들어와요.</p>}
+      </section>
+    </>
   )
 }
 
