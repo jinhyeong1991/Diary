@@ -834,3 +834,7 @@ body { font-synthesis: none; }
   [data-theme='dark'] body { background-image: linear-gradient(180deg, #0B1631 0%, #1B3560 100%); }
   .app-container .retro-stage-track img { animation: none; }
 }
+/* 창 폭이 좁은 PC 화면: 로고 글자가 메뉴와 겹치지 않게 아이콘만 표시 */
+@media (min-width: 769px) and (max-width: 1080px) {
+  .app-container .logo span { display: none; }
+}
