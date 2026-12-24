@@ -220,7 +220,7 @@ export const NateCard: React.FC<{ date: string; onMore: () => void }> = ({ date,
   return (
     <section className="glass-card hx-card hx-nate">
       <header className="hx-head">
-        <h3>네이트온 요점 {day && <small>{short(day)}</small>}</h3>
+        <h3>{day === localDateStr() ? '오늘의 주요 대화' : '주요 대화'} {day && <small>{short(day)}</small>}</h3>
         <button onClick={onMore}>전체 보기</button>
       </header>
       {list.map(d => (
