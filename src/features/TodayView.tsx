@@ -618,7 +618,7 @@ const TodayStyle: React.FC = () => (
     .fortune-summary { font-size: var(--fs-md); font-weight: 700; color: var(--text-main); line-height: 1.5; }
     .fortune-error p, .fortune-error-text { color: var(--danger); font-size: var(--fs-sm); margin-bottom: 8px; }
     .fortune-image { display: flex; flex-direction: column; gap: 10px; }
-    .fortune-image img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; display: block; background: var(--surface-2); }
+    .fortune-image img { width: 100%; height: auto; border-radius: 12px; display: block; background: var(--surface-2); }
     .fortune-image-make { display: flex; align-items: center; justify-content: center; gap: 8px; height: 56px; border-radius: 12px; border: 2px dashed var(--primary); color: var(--primary); font-weight: 800; font-size: var(--fs-base); }
     .fortune-image-make .spin, .fortune-image-again .spin { animation: todaySpin 1.2s linear infinite; }
     .fortune-image-again { align-self: center; display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--text-sub); padding: 6px 10px; }
