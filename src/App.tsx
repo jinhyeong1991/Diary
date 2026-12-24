@@ -41,6 +41,7 @@ import { LoginButton, LoginBanner, LoginSheet } from './components/LoginPrompt'
 import WorkLogView from './features/WorkLogView'
 import ShortsView from './features/ShortsView'
 import { useShortsAuto } from './utils/shorts'
+import { PhoneInbox } from './components/PhoneShare'
 import { useFreshApp } from './utils/freshApp'
 import { useFeed, NewsTicker, NewsCard, LoaCard, RestCard, NateCard, QuickBar, OtherBrowserNote, DeerWord } from './components/HomeExtras'
 import { useMyLeave } from './utils/myLeave'
@@ -605,6 +606,7 @@ const HomeView: React.FC<{ onNate: () => void; onShorts: () => void }> = ({ onNa
         </div>
       </section>
 
+      <PhoneInbox />
       <OtherBrowserNote empty={name === '사용자' && teamMembers.length === 0 && Object.keys(schedules).length === 0} />
       <QuickBar onShorts={onShorts} />
       <NewsTicker feed={feed} />

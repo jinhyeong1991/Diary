@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ChevronUp, Clapperboard, ExternalLink, MessageCircle, RefreshCw } from 'lucide-react'
+import { ChevronUp, Clapperboard, ExternalLink, MessageCircle, RefreshCw, Smartphone } from 'lucide-react'
 import { KOREAN_HOLIDAYS } from '../utils/koreanHolidays'
 import { localDateStr } from '../utils/dateUtils'
 import { useMyLeave } from '../utils/myLeave'
 import { useWorkLogStore } from '../store/worklog'
+import { PhoneShare } from './PhoneShare'
 
 interface Post { title: string; link: string; at?: number; comments?: number }
 interface Feed { updatedAt: number; news: Record<string, Post[]>; loa: Post[] }
@@ -211,19 +212,26 @@ export const OtherBrowserNote: React.FC<{ empty: boolean }> = ({ empty }) => {
   return (
     <div className="hx-note" role="note">
       <img src="./winter/deer.png" alt="" />
-      <p><b>이 브라우저에는 아직 기록이 없어요.</b> 일정과 대화 요점은 쓰던 브라우저에만 저장돼요. 전에 쓰셨다면 바탕화면의 '연차 앱 (크롬)'으로 열어 주세요.</p>
+      <p><b>이 브라우저에는 아직 기록이 없어요.</b> 일정과 대화 요점은 쓰던 브라우저에만 저장돼요. {isPhone ? "PC 앱에서 '휴대폰으로 보기'를 누르고, 나온 QR을 휴대폰 카메라로 찍으면 일정이 들어와요." : "전에 쓰셨다면 바탕화면의 '연차 앱 (크롬)'으로 열어 주세요."}</p>
       <button onClick={() => { setHide(true); try { localStorage.setItem('pulse-other-note', 'off') } catch { /* ignore */ } }}>닫기</button>
     </div>
   )
 }
 
 /* ───────── 메인 바로가기 ───────── */
-export const QuickBar: React.FC<{ onShorts: () => void }> = ({ onShorts }) => (
-  <div className="hx-quick">
-    <ReadNateLink />
-    <button className="hx-read alt" onClick={onShorts}>네이버 쇼츠 만들기 <Clapperboard size={15} /></button>
-  </div>
-)
+export const QuickBar: React.FC<{ onShorts: () => void }> = ({ onShorts }) => {
+  const [phone, setPhone] = useState(false)
+  const close = useCallback(() => setPhone(false), [])
+  if (isPhone) return null // 네이트온 읽기와 쇼츠는 PC에서만 됨
+  return (
+    <div className="hx-quick">
+      <ReadNateLink />
+      <button className="hx-read alt" onClick={onShorts}>네이버 쇼츠 만들기 <Clapperboard size={15} /></button>
+      <button className="hx-read alt" onClick={() => setPhone(true)}>휴대폰으로 보기 <Smartphone size={15} /></button>
+      {phone && <PhoneShare onClose={close} />}
+    </div>
+  )
+}
 
 /* ───────── 네이트온 요점 ───────── */
 // 시간표 없이 직접 실행하는 예약 작업 '네이트온 지금 읽기'가 있는 곳
